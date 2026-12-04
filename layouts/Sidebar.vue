@@ -56,12 +56,6 @@ const mainMenuItems: MenuItem[] = [
       path: "/user/access-control",
       icon: "heroicons:key",
       enabled: checkPermission('create_role')
-    },
-    {
-      title: "Activity Logging",
-      path: "/activity-logging",
-      icon: "heroicons:clock",
-      enabled: checkPermission('activity_log')
     }]
   },
   {
@@ -220,6 +214,38 @@ const mainMenuItems: MenuItem[] = [
         path: "/communication/feedback", 
         icon: "heroicons:star",
         enabled: checkPermission('manage_feedback')
+      },
+    ]
+  },
+  {
+    title: "Logs",
+    path: "#",
+    icon: "heroicons:document-magnifying-glass",
+    enabled: checkPermission('activity_log'),
+    submenu: [
+      {
+        title: "POS",
+        path: "/logs/pos",
+        icon: "heroicons:computer-desktop",
+        enabled: checkPermission('activity_log')
+      },
+      {
+        title: "Payments",
+        path: "/logs/payments",
+        icon: "heroicons:credit-card",
+        enabled: checkPermission('activity_log')
+      },
+      {
+        title: "App",
+        path: "/logs/app",
+        icon: "heroicons:device-phone-mobile",
+        enabled: checkPermission('activity_log')
+      },
+      {
+        title: "Admin activity",
+        path: "/activity-logging",
+        icon: "heroicons:clock",
+        enabled: checkPermission('activity_log')
       },
     ]
   },
