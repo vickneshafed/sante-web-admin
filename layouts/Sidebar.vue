@@ -17,7 +17,7 @@ import {
 const route = useRoute();
 const { signOut } = useAuth();
 const isCollapsed = ref(false);
-const selectedItem = ref<string>('/business/business-details');
+const selectedItem = ref<string>(route.path); // the page you are on, also right after a reload
 const { myProfile, checkPermission } = useMyProfileStore()
 
 interface MenuItem {
