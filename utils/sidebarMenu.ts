@@ -117,6 +117,13 @@ export function buildSidebarSections(can: (permission: string) => boolean, every
         { title: 'Announcements', path: '/communication/announcement', icon: 'announcement', hint: 'News and banners shown in the app.', enabled: can('manage_announcement') },
         { title: 'Order Methods', path: '/communication/order-method', icon: 'orderMethod', hint: 'Dine-in, takeaway and delivery in the app.', enabled: can('manage_order_method') },
         { title: 'Feedback', path: '/communication/feedback', icon: 'feedback', hint: 'What customers said about their orders.', enabled: can('manage_feedback') },
+        {
+          title: 'App Update',
+          path: '/communication/app-update',
+          icon: 'appUpdate',
+          hint: 'Make customers update the app from the store, or let them carry on.',
+          enabled: can('read_app_version'),
+        },
       ],
     },
     {
