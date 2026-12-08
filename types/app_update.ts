@@ -8,3 +8,57 @@ export interface AppUpdatePolicy {
   changed_at_android: string | null
   changed_at_ios: string | null
 }
+
+/** One version in the list: how many members are on it on each platform. */
+export interface AppVersionRow {
+  version: string
+  android: number
+  ios: number
+  members: number
+  /** The first time a member was seen on it. Null for a version only the store lists, which nobody is on yet. */
+  first_seen: string | null
+  newest: boolean
+}
+
+/** One platform's members, and how many of them are on the newest version. */
+export interface AppPlatformCount {
+  members: number
+  on_newest: number
+}
+
+/** Members with a live sign-in. The platform is only known once their app has reported itself. */
+export interface AppSignedIn {
+  total: number
+  android: number
+  ios: number
+  unknown: number
+}
+
+/** `unavailable` means the lookup failed, so nothing is known. */
+export type AppStoreStatus = 'live' | 'not_listed' | 'unavailable'
+
+export interface AppStoreListing {
+  status: AppStoreStatus
+  version: string
+  released_at: string | null
+  url: string
+}
+
+/** The versions members are on, counted from what the customer app reports when it opens. */
+export interface AppVersionReport {
+  /** The highest version a member is on, or that the App Store lists. Empty when neither is known. */
+  newest: string
+  /** How far back the counts look: a member who has not opened the app for this long is left out. */
+  active_days: number
+  /** The members counted. A member on both platforms is counted once for each. */
+  members: number
+  on_newest: number
+  updated_this_week: number
+  signed_in: AppSignedIn
+  android: AppPlatformCount
+  ios: AppPlatformCount
+  /** Newest first. */
+  versions: AppVersionRow[]
+  app_store: AppStoreListing
+  play_url: string
+}
