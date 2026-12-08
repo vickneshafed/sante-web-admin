@@ -796,9 +796,11 @@ export const useMenu = () => {
         }
     }
 
+    // Puts one product on one outlet's menu, or takes it off. Not /sync-product-to-outlet: a backend from before
+    // set-product-outlet copies the whole menu into the outlet there, and answers "not found" here.
     const syncProductToOutlet = async (body: { business_id: string, outlet_id: string, product_id: string, is_add: boolean }) => {
         try {
-            const response = await $fetch(`/api/products/sync-product-to-outlet`, {
+            const response = await $fetch(`/api/products/set-product-outlet`, {
                 method: 'POST',
                 baseURL: baseUrl,
                 headers: {

@@ -1,233 +1,121 @@
 <script setup lang="ts">
-import { ref, computed, reactive, onMounted } from 'vue'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import {
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
-import { Icon } from '@iconify/vue'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Check, Search } from 'lucide-vue-next'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useMenu } from '@/composables/useMenu'
-import TagsCombobox from '~/components/custom/tags/TagsCombobox.vue'
-import type { ProductCategory, ProductSubCategory, Product, CustomizationGroup, CustomizationGroupOption, ModifierGroup } from '@/types/menu'
-import { useToast } from '~/components/ui/toast/use-toast'
 import { useUsers } from '@/composables/useUsers'
-import { Checkbox } from '@/components/ui/checkbox'
+import type { ModifierGroup } from '@/types/menu'
 
-const { addProduct, uploadProductImage } = useMenu()
-const { toast } = useToast()
-const { me, getMe } = useUsers()
-const { getModifierList } = useMenu()
-
-// Define props with modelValue for v-model support
+// Tick the groups of choices a customer gets with one product. Nothing is stored here: the product page gets the
+// ticked groups and stores them with its own Save.
 const props = defineProps<{
   modelValue: boolean
   selectedModifiers?: ModifierGroup[]
 }>()
-
-const imageFile = ref<File | null>(null)
-
-// Define emit for v-model support
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
   (e: 'selectedModifiers', modifiers: ModifierGroup[]): void
-  (e: 'selected-modifiers', modifiers: ModifierGroup[]): void
 }>()
 
-const modifierList = ref<ModifierGroup[]>([])
-const selectedModifiers = ref<ModifierGroup[]>([])
+const { me, getMe } = useUsers()
+const { getModifierList } = useMenu()
 
-const syncSelectedModifiers = () => {
-    if (props.selectedModifiers && Array.isArray(props.selectedModifiers)) {
-        selectedModifiers.value = JSON.parse(JSON.stringify(props.selectedModifiers))
-    } else {
-        selectedModifiers.value = []
-    }
-}
+const groups = ref<ModifierGroup[]>([])
+// A copy, so that Cancel leaves the product's own list as it was.
+const picked = ref<ModifierGroup[]>(JSON.parse(JSON.stringify(props.selectedModifiers ?? [])))
+const loading = ref(true)
+const failed = ref(false)
+const search = ref('')
 
-watch(() => props.modelValue, (isOpen) => {
-    if (isOpen) {
-        syncSelectedModifiers()
-    }
-}, { immediate: true })
-
-watch(() => props.selectedModifiers, () => {
-    if (props.modelValue) {
-        syncSelectedModifiers()
-    }
-}, { deep: true })
-
-onMounted(async () => {
+const load = async () => {
+  loading.value = true
+  failed.value = false
+  try {
     await getMe()
-    try {
-        const response = await getModifierList(me.value?.business_id as string) as {
-            data: ModifierGroup[]
-            message: string
-        }
-        console.log("API Response:", response)
-        if (response.data) {
-            modifierList.value = response.data
-        }
-    } catch (error) {
-        console.error("Failed to fetch modifiers:", error)
-    }
+    const res: any = await getModifierList(me.value?.business_id as string)
+    groups.value = [...(res?.data ?? [])].sort((a: ModifierGroup, b: ModifierGroup) => a.name.localeCompare(b.name))
+  } catch {
+    failed.value = true
+  } finally {
+    loading.value = false
+  }
+}
+onMounted(load)
+
+const optionNames = (group: ModifierGroup) => (group.modifier_options ?? []).map((option) => option.name).join(', ')
+const shown = computed(() => {
+  const wanted = search.value.trim().toLowerCase()
+  if (!wanted) return groups.value
+  return groups.value.filter((group) => `${group.name} ${optionNames(group)}`.toLowerCase().includes(wanted))
 })
-
-
-// Create a computed property for the dialog state
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value)
-})
-
-const toggleModifier = (modifier: ModifierGroup) => {
-    const isCurrentlySelected = selectedModifiers.value.some(m => m.id === modifier.id)
-    if (isCurrentlySelected) {
-        selectedModifiers.value = selectedModifiers.value.filter(m => m.id !== modifier.id)
-    } else {
-        const modCopy = JSON.parse(JSON.stringify(modifier))
-        modCopy.max_selection = modCopy.max_selection || 1
-        selectedModifiers.value.push(modCopy)
-    }
+const isPicked = (group: ModifierGroup) => picked.value.some((other) => other.id === group.id)
+const toggle = (group: ModifierGroup) => {
+  picked.value = isPicked(group)
+    ? picked.value.filter((other) => other.id !== group.id)
+    // A group that is new to the product lets the customer pick one, until that is changed on the product page.
+    : [...picked.value, { ...JSON.parse(JSON.stringify(group)), max_selection: group.max_selection || 1 }]
 }
-
-const isModifierSelected = (modifierId: string): boolean => {
-    return selectedModifiers.value.some(m => m.id === modifierId)
+const close = () => emit('update:modelValue', false)
+const done = () => {
+  emit('selectedModifiers', picked.value)
+  close()
 }
-
-const saveModifiers = () => {
-    emit('selectedModifiers', selectedModifiers.value)
-    emit('selected-modifiers', selectedModifiers.value)
-    dialogOpen.value = false
-}
-
-/* const submitForm = async() => {
-    const businessID = me.value?.business_id as string
-    // validate formData
-    const errors = Object.entries(validationSchema)
-    .filter(([_, { condition }]) => condition())
-    .map(([_, { message }]) => message)
-    
-    if (errors.length > 0) {
-        toast({
-            title: 'Validation Errors',
-            description: errors[0],
-            variant: 'destructive'
-        })
-        return
-    }
-
-    // Create a deep copy of formData to avoid modifying the original
-    const formDataCopy = JSON.parse(JSON.stringify(formData));
-    
-    // Convert user-friendly input types back to technical values
-    formDataCopy.customization_groups.forEach((group: any) => {
-        // Convert "Select One Option Only" to "Radio" and "Select Multiple Options" to "Checkbox"
-        group.input_type = getInputTypeKey(group.input_type);
-    });
-    // convert formData to Product type
-    const product : Product = {
-        id: "",
-        business_id: businessID,
-        name: formDataCopy.name.trim(),
-        description: formDataCopy.description.trim(),
-        cost: Number(formDataCopy.cost),
-        base_price: Number(formDataCopy.base_price),
-        price: Number(formDataCopy.price),
-        product_category: formDataCopy.category,
-        product_sub_category: formDataCopy.subcategory,
-        customization_groups: formDataCopy.customization_groups,
-    }
-    try {
-        const addedProduct = await addProduct(product) as Product
-        if(imageFile.value){
-            await uploadProductImage(addedProduct.id, imageFile.value)
-        }
-        toast({
-            title: 'Product Added',
-            description: 'Product added successfully',
-            variant: 'success'
-        })
-        clearForm()
-        dialogOpen.value = false
-    } catch (error: any) {
-        toast({
-            title: 'Error',
-            description: 'Failed to add product',
-            variant: 'destructive'
-        })
-    }
-} */
 </script>
 
 <template>
-    <Dialog :open="dialogOpen" @update:open="dialogOpen = $event">
-        <DialogContent class="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-                <div class="flex justify-start items-center space-x-3">
-                    <div class="flex flex-col justify-center items-start">
-                        <DialogTitle class="text-2xl font-bold">Product Modifier</DialogTitle>
-                        <DialogDescription class="text-sm text-gray-500">Option or customization that can be added to a base product to change.</DialogDescription>
-                    </div>
-                </div>
-                
-            </DialogHeader>
+  <Dialog :open="props.modelValue" @update:open="emit('update:modelValue', $event)">
+    <DialogContent class="gap-4 sm:max-w-2xl">
+      <DialogHeader>
+        <DialogTitle class="text-xl font-bold text-slate-900">Choices and add-ons</DialogTitle>
+        <DialogDescription class="text-[15px] text-slate-600">
+          Tick what a customer picks with this item. Then press Done, and Save on the product page.
+        </DialogDescription>
+      </DialogHeader>
 
-            <br>
+      <div v-if="groups.length > 8" class="relative">
+        <Search class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+        <input
+          v-model="search"
+          type="search"
+          aria-label="Search choices"
+          placeholder="Search"
+          class="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-[15px] text-slate-900 placeholder:text-slate-500 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/40"
+        />
+      </div>
 
-            <div class="w-full grid grid-cols-3 gap-2.5">
-                <div 
-                    v-for="modifier in modifierList" 
-                    :key="modifier.id" 
-                    @click="toggleModifier(modifier)"
-                    class="p-2.5 w-full h-full rounded-lg flex flex-row items-center justify-start border border-[#E9EAEB] cursor-pointer hover:border-[#00A859] transition-colors" 
-                    :class="{'bg-[#FDF5EF] border-[#00A859]': isModifierSelected(modifier.id as string)}"
-                >
-                    <!-- checkbox -->
-                    <div class="w-1/6 h-full rounded-lg flex justify-center items-center pointer-events-none">
-                        <input 
-                            type="checkbox" 
-                            :id="modifier.id" 
-                            :checked="isModifierSelected(modifier.id as string)"
-                            class="h-4 w-4 rounded-sm border border-[#D5D7DA] text-[#00A859] focus:ring-[#00A859]"
-                        />
-                    </div>
-                    <!-- modifier group with options -->
-                    <div class="w-5/6 h-full rounded-lg">
-                        <!-- modifier group name -->
-                        <p class="text-left text-xs font-medium leading-none text-[#00A859] mb-1">{{ modifier.name }}</p>
-                        <!-- modifier group options -->
-                        <div v-for="option in modifier.modifier_options" :key="option.id">
-                            <p class="text-xs font-normal leading-none text-[#A4A7AE] mt-0.5">{{ option.name }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <p v-if="loading" class="py-8 text-center text-sm text-slate-600">Loading...</p>
+      <div v-else-if="failed" class="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        <span class="min-w-0 flex-1">The list could not be loaded.</span>
+        <button type="button" class="font-semibold underline underline-offset-2" @click="load">Try again</button>
+      </div>
+      <p v-else-if="!groups.length" class="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-sm text-slate-600">
+        There is nothing to tick yet. Make a group under Choices &amp; Add-ons first.
+      </p>
+      <p v-else-if="!shown.length" class="py-6 text-center text-sm text-slate-600">Nothing matches "{{ search.trim() }}".</p>
+      <ul v-else class="-mx-1 grid max-h-[55vh] grid-cols-1 gap-2 overflow-y-auto px-1 py-1 sm:grid-cols-2">
+        <li v-for="group in shown" :key="group.id">
+          <label
+            class="flex h-full min-h-[56px] cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors duration-150 focus-within:ring-2 focus-within:ring-emerald-600 motion-reduce:transition-none"
+            :class="isPicked(group) ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white hover:border-slate-400'"
+          >
+            <input type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600" :checked="isPicked(group)" @change="toggle(group)" />
+            <span class="min-w-0">
+              <span class="block text-[15px] font-semibold text-slate-900">{{ group.name }}</span>
+              <span class="block text-sm text-slate-600">{{ optionNames(group) || 'Nothing to pick from yet' }}</span>
+            </span>
+          </label>
+        </li>
+      </ul>
 
-            <div class="flex justify-end items-center space-x-2.5 mt-5">
-                <!-- button -->
-                <div class="max-w-[200px] grid grid-cols-2 gap-2.5">
-                    <Button variant="outline" @click="dialogOpen = false" class="w-full h-full rounded-lg bg-[#00A859] text-white">Cancel</Button>
-                    <Button variant="outline" @click="saveModifiers" class="w-full h-full rounded-lg bg-[#00A859] text-white">Save</Button>
-                </div>
-            
-
-            </div>
-        </DialogContent>
-    </Dialog>
+      <DialogFooter class="flex-row items-center justify-between gap-2 sm:justify-between">
+        <p class="text-sm font-medium text-slate-700" role="status">{{ picked.length }} ticked</p>
+        <div class="flex gap-2">
+          <button type="button" class="btn-outline" @click="close">Cancel</button>
+          <button type="button" class="btn-primary" @click="done">
+            <Check class="h-4 w-4" aria-hidden="true" />
+            Done
+          </button>
+        </div>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>
-

@@ -285,9 +285,16 @@ const save = async () => {
     if (isNew.value) await router.replace({ path: route.path, query: { id } })
     else await load()
   } catch (error: any) {
-    toast({ title: 'Not saved', description: reason(error) || 'The product was not saved.', variant: 'destructive' })
+    const made = isNew.value && !!id
+    toast({
+      title: made ? 'Created, but not finished' : 'Not saved',
+      description: made
+        ? `The product was made with its name, price and category. The rest was not stored${reason(error) ? `: ${reason(error)}` : '.'}`
+        : reason(error) || 'The product was not saved.',
+      variant: 'destructive',
+    })
     // A product that was made but not completed is opened, so that Save does not make it a second time.
-    if (isNew.value && id) await router.replace({ path: route.path, query: { id } })
+    if (made) await router.replace({ path: route.path, query: { id } })
   } finally {
     saving.value = false
   }
@@ -530,7 +537,7 @@ const subTitle = 'text-sm font-semibold text-slate-900'
                     </div>
 
                     <details v-if="!isNew && group.modifier_options?.length" class="mt-2">
-                      <summary class="inline-flex min-h-[36px] cursor-pointer items-center rounded text-sm font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                      <summary class="w-fit cursor-pointer rounded py-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
                         Pictures of these choices on this item
                       </summary>
                       <p class="mt-1 text-sm text-slate-600">A picture added here shows on this item only, and is stored at once. Without one, the choice shows its usual picture.</p>

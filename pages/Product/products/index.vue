@@ -279,7 +279,8 @@ const barButton = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-w
     </div>
 
     <div v-else class="app-card overflow-hidden" :aria-busy="loading">
-      <div class="overflow-x-auto">
+      <!-- relative: keeps the hidden screen-reader labels of the table inside this scrolling box, or a phone page grows as wide as the table -->
+      <div class="relative overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-100 text-left text-sm font-medium text-slate-600">

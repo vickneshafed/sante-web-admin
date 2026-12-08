@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, Plus, Search, SlidersHorizontal } from 'lucide-vue-next'
+import { Pencil, Plus, Search, SlidersHorizontal, TriangleAlert } from 'lucide-vue-next'
 import PageHeader from '~/components/custom/shell/PageHeader.vue'
 import { useMenu } from '@/composables/useMenu'
 import { useModifierStore } from '@/stores/ModifierStore'
@@ -32,7 +32,7 @@ const load = async () => {
     groups.value = [...(res?.data ?? [])].sort((a: ModifierGroup, b: ModifierGroup) => a.name.localeCompare(b.name))
   } catch (error: any) {
     groups.value = []
-    loadError.value = error?.data?.message || error?.message || 'The modifier groups could not be loaded.'
+    loadError.value = error?.data?.message || error?.message || 'The choices could not be loaded.'
   } finally {
     loading.value = false
   }
@@ -51,31 +51,27 @@ const open = (group: ModifierGroup, edit = false) => {
     : { path: '/product/products/modifier-details', query: { id: group.id } })
 }
 
-const pill = 'inline-flex items-center rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700'
+const pill = 'inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-sm font-medium text-slate-700'
 </script>
 
 <template>
-  <div class="flex min-h-full w-full flex-col gap-4 p-4 sm:p-6 lg:p-8">
-    <PageHeader title="Modifiers" subtitle="The choices customers make on an item, such as a size, a drink or add-ons.">
-      <NuxtLink
-        v-if="canEdit"
-        to="/product/products/modifier-creation"
-        class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-sm font-medium text-white shadow-sm hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-      >
+  <div class="app-page">
+    <PageHeader title="Choices & Add-ons" subtitle="What a customer picks with an item: a size, a side, a drink or extras. Each row is one group of choices (a modifier group).">
+      <NuxtLink v-if="canEdit" to="/product/products/modifier-creation" class="btn-primary">
         <Plus class="h-4 w-4" aria-hidden="true" />
-        Add modifier group
+        Add a group
       </NuxtLink>
     </PageHeader>
 
     <div class="flex flex-wrap items-center gap-3">
       <div class="relative w-full min-w-0 sm:w-72">
-        <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+        <Search class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
         <input
           v-model="search"
           type="search"
-          aria-label="Search modifier groups and options"
-          placeholder="Search groups or options"
-          class="h-[38px] w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          aria-label="Search groups and choices"
+          placeholder="Search by name"
+          class="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white py-2 pl-10 pr-3 text-[15px] text-slate-900 placeholder:text-slate-500 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/40"
         />
       </div>
       <p class="text-sm text-slate-600">
@@ -88,26 +84,27 @@ const pill = 'inline-flex items-center rounded-full border border-slate-200 bg-w
       <span class="min-w-0 flex-1">{{ loadError }}</span>
       <button type="button" class="font-semibold underline underline-offset-2" @click="load">Try again</button>
     </div>
-    <div v-else-if="loading" class="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-      Loading modifier groups...
+    <div v-else-if="loading" class="app-card p-10 text-center text-sm text-slate-600">
+      Loading...
     </div>
-    <div v-else-if="!shown.length" class="rounded-xl border border-slate-200 bg-white p-10 text-center">
-      <SlidersHorizontal class="mx-auto h-8 w-8 text-slate-300" aria-hidden="true" />
-      <h2 class="mt-2 text-base font-semibold text-slate-900">{{ search.trim() ? 'No groups match' : 'No modifier groups yet' }}</h2>
-      <p class="mt-1 text-sm text-slate-500">
-        {{ search.trim() ? 'Try another word, or clear the search.' : 'Groups arrive from the POS menu sync, or add one here.' }}
+    <div v-else-if="!shown.length" class="app-card p-10 text-center">
+      <SlidersHorizontal class="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
+      <h2 class="mt-2 text-base font-semibold text-slate-900">{{ search.trim() ? 'Nothing matches' : 'No choices yet' }}</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        {{ search.trim() ? 'Try another word, or clear the search.' : 'Groups arrive when the POS sends its menu. You can also add one here.' }}
       </p>
     </div>
 
-    <div v-else class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div class="overflow-x-auto">
+    <div v-else class="app-card overflow-hidden">
+      <!-- relative: keeps the hidden screen-reader labels of the table inside this scrolling box, or a phone page grows as wide as the table -->
+      <div class="relative overflow-x-auto">
         <table class="w-full border-collapse text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-100 text-left text-sm font-medium text-slate-600">
               <th scope="col" class="min-w-[14rem] px-4 py-3">Group</th>
-              <th scope="col" class="min-w-[18rem] px-3 py-3">Options</th>
+              <th scope="col" class="min-w-[18rem] px-3 py-3">Choices in the group</th>
               <th scope="col" class="whitespace-nowrap px-3 py-3">Customer picks</th>
-              <th scope="col" class="w-16 px-3 py-3"><span class="sr-only">Actions</span></th>
+              <th scope="col" class="w-24 px-3 py-3"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -115,12 +112,12 @@ const pill = 'inline-flex items-center rounded-full border border-slate-200 bg-w
               <td class="px-4 py-3">
                 <button
                   type="button"
-                  class="rounded text-left font-medium text-slate-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  class="rounded text-left text-[15px] font-semibold text-slate-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                   @click="open(group)"
                 >
                   {{ group.name }}
                 </button>
-                <p v-if="group.external_id" class="text-xs text-slate-500">POS code {{ group.external_id }}</p>
+                <p v-if="group.external_id" class="text-sm text-slate-600">POS code {{ group.external_id }}</p>
               </td>
               <td class="px-3 py-3">
                 <div v-if="group.modifier_options?.length" class="flex max-w-xl flex-wrap items-center gap-1">
@@ -131,19 +128,22 @@ const pill = 'inline-flex items-center rounded-full border border-slate-200 bg-w
                     :title="group.modifier_options.slice(5).map((option) => option.name).join(', ')"
                   >+{{ group.modifier_options.length - 5 }}</span>
                 </div>
-                <span v-else class="text-xs font-medium text-amber-700">No options: customers cannot choose anything</span>
+                <span v-else class="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-800">
+                  <TriangleAlert class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Empty: customers have nothing to pick
+                </span>
               </td>
-              <td class="whitespace-nowrap px-3 py-3 text-slate-700">{{ group.input_type === 'checkbox' ? 'Several' : 'One' }}</td>
+              <td class="whitespace-nowrap px-3 py-3 text-[15px] text-slate-800">{{ group.input_type === 'checkbox' ? 'One or more' : 'One only' }}</td>
               <td class="px-3 py-3">
                 <button
                   v-if="canEdit"
                   type="button"
-                  class="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                   :aria-label="`Edit ${group.name}`"
-                  title="Edit"
                   @click="open(group, true)"
                 >
                   <Pencil class="h-4 w-4" aria-hidden="true" />
+                  Edit
                 </button>
               </td>
             </tr>
