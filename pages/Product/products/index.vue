@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core'
 import { ChevronsUpDown, Ellipsis, Eye, EyeOff, ImageOff, LoaderCircle, Pencil, Plus, RefreshCw, Search, ShoppingBag, Trash2, TriangleAlert } from 'lucide-vue-next'
+import { hasNoPrice } from '~/utils/productPrice'
 import CustomPagination from '~/components/custom/CustomPagination.vue'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -88,6 +89,7 @@ const editPath = (product: Product) => ({ path: '/product/products/product-edit'
 const seenState = (product: Product) => {
   if (!product.is_store_outlet) return { word: 'Hidden', icon: EyeOff, tone: 'text-slate-600', title: 'Hidden from the app. Switch it on to show it.' }
   if (!product.is_active) return { word: 'Off at the POS', icon: TriangleAlert, tone: 'text-amber-700', title: 'The POS has this item switched off, so customers cannot see it. Switch it on at the POS.' }
+  if (hasNoPrice(product.price, product.modifier_groups)) return { word: 'No price yet', icon: TriangleAlert, tone: 'text-amber-700', title: 'Not in the app: it has no price. The POS has to send its price, or choices with prices.' }
   return { word: 'Shown', icon: Eye, tone: 'text-emerald-700', title: 'Customers can see and order this item.' }
 }
 

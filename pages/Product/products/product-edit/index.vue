@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch'
 import { useToast } from '~/components/ui/toast/use-toast'
 import { useMenu } from '@/composables/useMenu'
 import { useOutlets } from '~/composables/useOutlets'
+import { hasNoPrice } from '~/utils/productPrice'
 import { UnitMeasurementOptions } from '@/constants/common'
 import type { Ingredient, ModifierGroup, ModifierGroupOption, Product, ProductCategory, ProductSubCategory } from '@/types/menu'
 
@@ -177,6 +178,16 @@ const seen = computed(() => {
       text: fromPos.value
         ? 'Customers cannot see it yet: the POS has this item switched off. Switch it on at the POS.'
         : 'Customers cannot see it yet: Active is off under More settings.',
+      icon: TriangleAlert,
+      tone: 'bg-amber-50 text-amber-800',
+    }
+  }
+  // Not on a new product: its price box is still empty, and the form already asks for it.
+  if (!isNew.value && hasNoPrice(form.price, form.modifier_groups)) {
+    return {
+      text: fromPos.value
+        ? 'Customers cannot see it yet: it has no price. The POS has to send its price, or choices with prices.'
+        : 'Customers cannot see it yet: it has no price. Enter a price, or add choices that have prices.',
       icon: TriangleAlert,
       tone: 'bg-amber-50 text-amber-800',
     }
