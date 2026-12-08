@@ -9,6 +9,15 @@ export interface AppUpdatePolicy {
   changed_at_ios: string | null
 }
 
+/** One patch of a version: how many members run it on each platform. */
+export interface AppPatchRow {
+  /** The patch number. 0 is the store build as it came, and null is members whose app did not say which patch it runs. */
+  patch: number | null
+  android: number
+  ios: number
+  members: number
+}
+
 /** One version in the list: how many members are on it on each platform. */
 export interface AppVersionRow {
   version: string
@@ -18,6 +27,8 @@ export interface AppVersionRow {
   /** The first time a member was seen on it. Null for a version only the store lists, which nobody is on yet. */
   first_seen: string | null
   newest: boolean
+  /** Which patch those members run: the newest patch first, then the store build as it came, then members who did not say. Missing while the server is older than this page. */
+  patches?: AppPatchRow[]
 }
 
 /** One platform's members, and how many of them are on the newest version. */

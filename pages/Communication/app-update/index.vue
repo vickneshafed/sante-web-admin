@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useToast } from '@/components/ui/toast/use-toast'
-import type { AppUpdatePlatform, AppUpdatePolicy, AppVersionReport } from '@/types/app_update'
+import type { AppPatchRow, AppUpdatePlatform, AppUpdatePolicy, AppVersionReport } from '@/types/app_update'
 
 const { getAppUpdatePolicy, getAppVersions, saveAppUpdatePolicy } = useAppUpdatePolicy()
 const { toast } = useToast()
@@ -98,6 +98,12 @@ const share = (n: number, of: number) => {
   const percent = (n / of) * 100
   return percent < 1 ? '<1%' : `${Math.round(percent)}%`
 }
+
+// A patch is a quick fix sent to the app without a new store version. 0 is the app as it came from the store.
+const patchName = (p: AppPatchRow) => (p.patch === null ? 'Patch not reported' : p.patch === 0 ? 'No patch' : `Patch ${p.patch}`)
+// Where its members are. Shorebird numbers patches across both platforms, so a patch is usually on one of them.
+const patchWhere = (p: AppPatchRow) =>
+  [p.android ? `${count(p.android)} on Android` : '', p.ios ? `${count(p.ios)} on iOS` : ''].filter(Boolean).join(', ')
 
 const platformCount = (platform: AppUpdatePlatform) => (platform === 'android' ? report.value?.android : report.value?.ios) ?? { members: 0, on_newest: 0 }
 
@@ -278,9 +284,12 @@ const confirmOn = () => {
             </TableHeader>
             <TableBody>
               <TableRow v-for="v in report.versions" :key="v.version">
-                <TableCell class="font-medium text-slate-900">
+                <TableCell class="min-w-36 font-medium text-slate-900">
                   {{ v.version }}
                   <Badge v-if="v.newest" variant="secondary" class="ml-2 bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Newest</Badge>
+                  <ul v-if="v.patches?.length" class="mt-1 space-y-0.5 text-xs font-normal text-slate-500">
+                    <li v-for="p in v.patches" :key="p.patch ?? 'not-reported'"><span class="font-medium text-slate-700">{{ patchName(p) }}</span>: {{ patchWhere(p) }}</li>
+                  </ul>
                 </TableCell>
                 <TableCell class="text-right tabular-nums">{{ count(v.android) }}</TableCell>
                 <TableCell class="text-right tabular-nums">{{ count(v.ios) }}</TableCell>
@@ -291,6 +300,9 @@ const confirmOn = () => {
             </TableBody>
           </Table>
         </div>
+        <p v-if="report.versions.some((v) => v.patches?.length)" class="mt-2 text-xs leading-5 text-slate-500">
+          A patch is a quick fix sent to the app without a new store version. “Patch not reported” is an app that does not say which patch it runs.
+        </p>
       </template>
     </section>
 
