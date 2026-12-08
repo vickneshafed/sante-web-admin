@@ -381,34 +381,8 @@ const exportStockReportToExcel = () => {
 <style scoped></style>
 
 <template>
-    <div class="w-full h-full p-6">
-        <Breadcrumb class="mb-6">
-            <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink>
-                        Home
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        Stock Management
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-            </BreadcrumbList>
-        </Breadcrumb>
-         <!-- Header title of page -->
-        <div class="flex flex-row items-center my-8 gap-4 justify-between">
-            <div class="flex items-center gap-4">
-                <div class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-                    <Icon icon="heroicons:flag" class="w-6 h-6" />
-                </div>
-                <span class="flex flex-col">
-                    <h1 class="text-2xl font-bold">Stock Management</h1>
-                    <span class="text-sm text-gray-500">View reports on stock usage</span>
-                </span>
-            </div>
-        </div>
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+        <PageHeader class="mb-6" />
 
         <div class="flex flex-col gap-1 mb-5">
             <span class="text-sm text-gray-500"><span class="font-bold text-black">Closing (system) = </span>Opening + Purchases - Sales + Transfer In - Transfer Out - Wastage</span>

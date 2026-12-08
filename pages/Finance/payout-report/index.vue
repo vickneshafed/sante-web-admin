@@ -241,39 +241,8 @@ const downloadFromS3 = async (url: string) => {
 <style scoped></style>
 
 <template>
-    <div class="w-full h-full p-6">
-        <Breadcrumb class="mb-6">
-            <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink>
-                        <NuxtLink to="/">
-                            <Icon icon="heroicons:home" class="w-6 h-6 hover:text-[#00A859] transition-colors cursor-pointer" />
-                        </NuxtLink>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        <div class="flex px-2.5 py-[5px] h-[34px] w-fit bg-[#00A859] rounded-md justify-center items-center gap-2">
-                            <Icon icon="heroicons:document-text" class="w-6 h-6 text-white" />
-                            <p class="text-white text-sm">Payout Report</p>
-                        </div>
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-            </BreadcrumbList>
-        </Breadcrumb>
-         <!-- Header title of page -->
-        <div class="flex flex-row items-center my-8 gap-4 justify-between">
-            <div class="flex items-center gap-4">
-                <div class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-                    <Icon icon="heroicons:flag" class="w-6 h-6" />
-                </div>
-                <span class="flex flex-col">
-                    <h1 class="text-2xl font-bold">Payout Report</h1>
-                    <span class="text-sm text-gray-500">A detailed summary of all payments or disbursements made over a specific period.</span>
-                </span>
-            </div>
-        </div>
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+        <PageHeader class="mb-6" />
 
         <div class="flex gap-4 justify-between">
             <div class="w-1/4">

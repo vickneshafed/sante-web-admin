@@ -172,30 +172,9 @@ const data = ref<Tax[]>([])
 </script>
 
 <template>
-    <div class="w-full h-full p-6">
-        <Breadcrumb class="mb-6">
-            <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink>Home</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>Taxes</BreadcrumbPage>
-                </BreadcrumbItem>
-            </BreadcrumbList>
-        </Breadcrumb>
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
 
-        <div class="flex flex-row items-center my-8 gap-4 justify-between">
-            <div class="flex items-center gap-4">
-                <div class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-                    <Icon icon="heroicons:receipt-tax" class="w-6 h-6" />
-                </div>
-                <span class="flex flex-col">
-                    <h1 class="text-2xl font-bold">Taxes</h1>
-                    <span class="text-sm text-gray-500">Manage item-level taxes for your products. Map these to POS External IDs if using integrations.</span>
-                </span>
-            </div>
-        </div>
+        <PageHeader class="mb-6" title="Taxes" subtitle="The taxes that are charged on items." />
 
         <div class="flex flex-col justify-start items-start">
             <DynamicTable 

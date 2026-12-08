@@ -289,34 +289,9 @@ const data = ref<ProductCategory[]>([
 
 <template>
    
-    <div class="w-full h-full p-6">
-        <Breadcrumb class="mb-6">
-            <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink>
-                        Home
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        Categories
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-            </BreadcrumbList>
-        </Breadcrumb>
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
 
-        <!-- Header title of page -->
-        <div class="flex flex-row items-center my-8 gap-4 justify-between">
-            <div class="flex items-center gap-4">
-                <div class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-                    <Icon icon="heroicons:flag" class="w-6 h-6" />
-                </div>
-                <span class="flex flex-col">
-                    <h1 class="text-2xl font-bold">Categories</h1>
-                    <span class="text-sm text-gray-500">View your categories and the business they represent. Easily track and manage the list for seamless organization.</span>
-                </span>
-            </div>
+        <PageHeader class="mb-6">
             <Button
                 v-if="checkPermission('create_product') && data.length > 0"
                 class="btn-primary px-3 py-2 rounded-lg"
@@ -326,7 +301,7 @@ const data = ref<ProductCategory[]>([
                 <Icon :icon="isReordering ? 'heroicons:check' : 'heroicons:arrows-up-down'" class="w-4 h-4 m-1" />
                 {{ isReordering ? (isSavingOrder ? 'Saving...' : 'Done Reordering') : 'Reorder' }}
             </Button>
-        </div>
+        </PageHeader>
         <!-- Content of page -->
         <div class="flex flex-col justify-start items-start">
             <!-- <CustomEnhancedDataTable    

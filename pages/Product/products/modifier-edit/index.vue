@@ -132,45 +132,9 @@ const handleChangeIsMultipleChoice = () => {
 </script>
 
 <template>
-    <div class="w-full h-full p-6">
-        <Breadcrumb class="mb-6">
-            <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink>
-                        <Icon icon="heroicons:home" class="w-6 h-6" />
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        <div class="flex px-2.5 py-[5px] h-[34px] w-[195px] rounded-md justify-center items-center gap-2">
-                            <Icon icon="heroicons:shopping-bag" class="w-6 h-6" />
-                            <p class="text-sm text-gray-500">Product Management</p>
-                        </div>
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator/>
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        <div class="flex px-2.5 py-[5px] h-[34px] w-[195px] bg-[#00A859] rounded-md justify-center items-center gap-2">
-                            <Icon icon="heroicons:clipboard" class="w-6 h-6 text-white" />
-                            <p class="text-white text-sm">Edit Modifier</p>
-                        </div>
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-            </BreadcrumbList>
-        </Breadcrumb>
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
 
-         <!-- Header title of page -->
-         <div class="flex flex-row items-center my-8 gap-4 justify-between">
-            <div class="flex items-center gap-4">
-                <span class="flex flex-col">
-                    <h1 class="text-lg font-medium">Edit Modifier</h1>
-                    <span class="text-sm text-gray-500">The process of updating or changing the configuration of an existing modifier that is linked to one or more products.</span>
-                </span>
-            </div>
-            
-        </div>
+         <PageHeader class="mb-6" title="Edit group" back="/product/modifiers" />
 
         <!-- Modifier Creation Form -->
         <div class="mt-[30px] w-full min-h-[200px] rounded-xl flex flex-col md:flex-row items-start justify-center">
