@@ -1,176 +1,160 @@
 <script setup lang="ts">
-import ProfileDropdown from '~/components/custom/ProfileDropdown.vue';
-import { onMounted, ref, computed } from 'vue';
+import { ChevronRight, Copy, LoaderCircle, Ticket } from 'lucide-vue-next'
+import { buildSidebarSections } from '~/utils/sidebarMenu'
+import { menuIcons } from '~/utils/menuIcons'
+import { useToast } from '~/components/ui/toast/use-toast'
 
-definePageMeta({
-  layout: 'default',
-  auth: true,
-});
+definePageMeta({ layout: 'default', auth: true })
+const config = useRuntimeConfig()
+useSeoMeta({ title: `${config.public.appName} | Home` })
 
-const config = useRuntimeConfig();
+// The layout has loaded who is signed in before any page is drawn.
+const profileStore = useMyProfileStore()
+const { generateVipCode, getUsersWithOutletGroupRole } = useUsers()
+const { getFullReportSummaryDetails } = useFinances()
+const { toast } = useToast()
 
-useSeoMeta({
-  title: config.public.appName + " | Dashboard Admin",
-});
+const businessId = computed(() => (profileStore.myProfile?.business_id as string) || '')
+const firstName = computed(() => profileStore.myProfile?.first_name?.trim() || '')
 
-const { generateVipCode, getUsersWithOutletGroupRole, me } = useUsers();
-const { getFullReportSummaryDetails } = useFinances();
+// Every page this person may open, as big buttons: the same names, pictures and groups as the left menu.
+const groups = computed(() =>
+  buildSidebarSections((permission) => {
+    try {
+      return profileStore.checkPermission(permission)
+    } catch {
+      return false
+    }
+  })
+    .filter((section) => section.title)
+    .map((section) => ({
+      title: section.title as string,
+      pages: section.items.flatMap((item) => item.submenu ?? [item]),
+    })))
 
-const businessId = computed(() => me.value?.business_id);
+// One colour per group, so a page can be found by its colour as well as by its name.
+const tints: Record<string, string> = {
+  'Store': 'bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100',
+  'Sales & Promotions': 'bg-amber-50 text-amber-700 group-hover:bg-amber-100',
+  'Mobile App': 'bg-sky-50 text-sky-700 group-hover:bg-sky-100',
+  'People': 'bg-violet-50 text-violet-700 group-hover:bg-violet-100',
+  'Settings': 'bg-slate-100 text-slate-700 group-hover:bg-slate-200',
+}
 
-const generatedVipCode = ref("");
-const isGeneratingVip = ref(false);
-const totalUsers = ref(0);
-const totalRevenue = ref(0);
-const totalOrders = ref(0);
+// The last 30 days. A number that could not be loaded shows a dash, not a 0 that looks like no sales.
+const sales = ref<number | null>(null)
+const orders = ref<number | null>(null)
+const staff = ref<number | null>(null)
+const money = (value: number | null) => (value === null ? '-' : `RM ${value.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)
+const count = (value: number | null) => (value === null ? '-' : value.toLocaleString('en-MY'))
 
-const handleGenerateVip = async () => {
-  if (!businessId.value) return;
-  isGeneratingVip.value = true;
+onMounted(async () => {
+  if (!businessId.value) return
+  const start = new Date()
+  start.setDate(start.getDate() - 30)
+  const [summary, people] = await Promise.allSettled([
+    getFullReportSummaryDetails('', start.toISOString(), new Date().toISOString()),
+    getUsersWithOutletGroupRole(businessId.value),
+  ])
+  if (summary.status === 'fulfilled') {
+    sales.value = summary.value?.sales_info?.total_net_sales ?? 0
+    orders.value = summary.value?.sales_info?.no_of_sales_trans ?? 0
+  }
+  if (people.status === 'fulfilled') staff.value = people.value?.length ?? 0
+})
+
+// VIP code: one code for one customer.
+const vipCode = ref('')
+const makingVip = ref(false)
+const makeVipCode = async () => {
+  if (!businessId.value || makingVip.value) return
+  makingVip.value = true
   try {
-    const res = await generateVipCode(businessId.value);
-    generatedVipCode.value = res.code;
-  } catch (err) {
-    console.error("Failed to generate VIP code:", err);
-    alert("Failed to generate VIP code.");
+    vipCode.value = (await generateVipCode(businessId.value)).code
+  } catch (error: any) {
+    toast({ title: 'No code was made', description: error?.data?.message || error?.message || 'Try again in a moment.', variant: 'destructive' })
   } finally {
-    isGeneratingVip.value = false;
+    makingVip.value = false
   }
-};
-
-const loadDashboardData = async () => {
-  if (!businessId.value) return;
-  
+}
+const copyVipCode = async () => {
   try {
-    const users = await getUsersWithOutletGroupRole(businessId.value);
-    totalUsers.value = users?.length || 0;
-  } catch (e) {
-    console.error("Failed to fetch users for dashboard", e);
+    await navigator.clipboard.writeText(vipCode.value)
+    toast({ title: 'Copied', description: vipCode.value, variant: 'success' })
+  } catch {
+    toast({ title: 'Not copied', description: 'Select the code and copy it by hand.', variant: 'destructive' })
   }
-
-  try {
-    const start = new Date();
-    start.setDate(start.getDate() - 30);
-    const summary = await getFullReportSummaryDetails('', start.toISOString(), new Date().toISOString());
-    totalRevenue.value = summary?.sales_info?.total_net_sales || 0;
-    totalOrders.value = summary?.sales_info?.no_of_sales_trans || 0;
-  } catch (e) {
-    console.error("Failed to fetch revenue for dashboard", e);
-  }
-};
-
-onMounted(() => {
-  loadDashboardData();
-});
-
+}
 </script>
+
 <template>
-  <div class="p-6 bg-white">
-      <h1>Dashboard</h1>
+  <div class="app-page">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">{{ firstName ? `Hello, ${firstName}` : 'Hello' }}</h1>
+      <p class="mt-1 text-base text-slate-600">What do you want to do?</p>
+    </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        <!-- Total Users Card -->
-        <div class="p-4 bg-gray-50 rounded-lg">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm text-gray-500">Total Users</p>
-              <p class="text-2xl font-semibold">{{ totalUsers }}</p>
-            </div>
-            <div class="p-2 bg-blue-100 rounded-lg">
-              <Icon name="heroicons:users" class="w-6 h-6 text-blue-600" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Total Revenue Card -->
-        <div class="p-4 bg-gray-50 rounded-lg">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm text-gray-500">Total Revenue (30 days)</p>
-              <p class="text-2xl font-semibold">RM {{ totalRevenue.toFixed(2) }}</p>
-            </div>
-            <div class="p-2 bg-green-100 rounded-lg">
-              <Icon name="heroicons:currency-dollar" class="w-6 h-6 text-green-600" />
-            </div>
-          </div>
-          <div class="mt-2">
-            <span class="text-sm text-green-600">+8.2%</span>
-            <span class="text-sm text-gray-500 ml-1">from last month</span>
-          </div>
-        </div>
-
-        <!-- Total Orders Card -->
-        <div class="p-4 bg-gray-50 rounded-lg">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm text-gray-500">Total Orders</p>
-              <p class="text-2xl font-semibold">{{ totalOrders }}</p>
-            </div>
-            <div class="p-2 bg-purple-100 rounded-lg">
-              <Icon name="heroicons:shopping-cart" class="w-6 h-6 text-purple-600" />
-            </div>
-          </div>
-        </div>
-
+    <!-- The last 30 days in three numbers -->
+    <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="app-card p-4">
+        <dt class="text-sm font-medium text-slate-600">Sales, last 30 days</dt>
+        <dd class="mt-1 text-2xl font-bold tabular-nums text-slate-900">{{ money(sales) }}</dd>
       </div>
-
-      <!-- Chart Section -->
-      <div class="bg-gray-50 p-6 rounded-lg">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold">Revenue Overview</h2>
-          <select class="border rounded-md px-2 py-1 text-sm">
-            <option>Last 7 days</option>
-            <option>Last 30 days</option>
-            <option>Last 3 months</option>
-          </select>
-        </div>
-        <div class="h-64 flex items-end justify-between gap-2">
-          <!-- Dummy bar chart -->
-          <div class="w-1/7 bg-blue-500 rounded-t-md" style="height: 60%"></div>
-          <div class="w-1/7 bg-blue-500 rounded-t-md" style="height: 75%"></div>
-          <div class="w-1/7 bg-blue-500 rounded-t-md" style="height: 45%"></div>
-          <div class="w-1/7 bg-blue-500 rounded-t-md" style="height: 90%"></div>
-          <div class="w-1/7 bg-blue-500 rounded-t-md" style="height: 65%"></div>
-          <div class="w-1/7 bg-blue-500 rounded-t-md" style="height: 80%"></div>
-          <div class="w-1/7 bg-blue-500 rounded-t-md" style="height: 70%"></div>
-        </div>
-        <div class="flex justify-between mt-2 text-sm text-gray-500">
-          <span>Mon</span>
-          <span>Tue</span>
-          <span>Wed</span>
-          <span>Thu</span>
-          <span>Fri</span>
-          <span>Sat</span>
-          <span>Sun</span>
-        </div>
+      <div class="app-card p-4">
+        <dt class="text-sm font-medium text-slate-600">Orders, last 30 days</dt>
+        <dd class="mt-1 text-2xl font-bold tabular-nums text-slate-900">{{ count(orders) }}</dd>
       </div>
+      <div class="app-card p-4">
+        <dt class="text-sm font-medium text-slate-600">Staff accounts</dt>
+        <dd class="mt-1 text-2xl font-bold tabular-nums text-slate-900">{{ count(staff) }}</dd>
+      </div>
+    </dl>
 
-      <!-- VIP Generator Section -->
-      <div class="mt-6 bg-white border border-yellow-200 rounded-lg p-6 shadow-sm flex flex-col md:flex-row items-center justify-between">
-        <div>
-          <h2 class="text-xl font-bold text-yellow-600 flex items-center gap-2">
-            <Icon name="heroicons:star-solid" class="w-6 h-6" />
-            VIP Invite Generator
-          </h2>
-          <p class="text-sm text-gray-600 mt-1">Generate a one-time VIP code. It grants the customer a permanent 5% discount.</p>
-        </div>
-        <div class="mt-4 md:mt-0 flex flex-col items-end gap-2">
-          <button 
-            @click="handleGenerateVip" 
-            :disabled="isGeneratingVip"
-            class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold rounded-md flex items-center gap-2 transition"
+    <!-- Every page, as a big button -->
+    <section v-for="group in groups" :key="group.title" :aria-labelledby="`group-${group.title}`" class="mt-2">
+      <h2 :id="`group-${group.title}`" class="text-sm font-semibold uppercase tracking-wide text-slate-500">{{ group.title }}</h2>
+      <ul class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <li v-for="page in group.pages" :key="page.path">
+          <NuxtLink
+            :to="page.path"
+            class="group flex h-full min-h-[84px] items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors duration-200 hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
           >
-            <Icon v-if="isGeneratingVip" name="heroicons:arrow-path" class="w-5 h-5 animate-spin" />
-            <Icon v-else name="heroicons:ticket" class="w-5 h-5" />
-            {{ isGeneratingVip ? 'Generating...' : 'Generate New VIP Code' }}
-          </button>
-          
-          <div v-if="generatedVipCode" class="mt-2 text-center bg-yellow-50 px-4 py-2 rounded-md border border-yellow-200 w-full">
-            <p class="text-xs text-yellow-700 font-semibold mb-1">Copy the VIP Code:</p>
-            <p class="text-lg font-mono font-bold tracking-wider text-black select-all">{{ generatedVipCode }}</p>
-          </div>
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 motion-reduce:transition-none" :class="tints[group.title] ?? tints.Settings">
+              <component :is="menuIcons[page.icon]" class="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-slate-900">{{ page.title }}</span>
+              <span v-if="page.hint" class="block text-sm text-slate-600">{{ page.hint }}</span>
+            </span>
+            <ChevronRight class="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
+    <section class="app-card mt-2 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5" aria-labelledby="vip-title">
+      <div class="flex items-center gap-4">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <Ticket class="h-6 w-6" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 id="vip-title" class="text-base font-semibold text-slate-900">VIP code</h2>
+          <p class="text-sm text-slate-600">Makes one code for one customer. It gives that customer 5% off every order, for good.</p>
         </div>
       </div>
-
+      <div class="flex flex-col items-stretch gap-2 sm:items-end">
+        <button type="button" class="btn-outline" :disabled="makingVip" @click="makeVipCode">
+          <LoaderCircle v-if="makingVip" class="h-4 w-4 animate-spin" aria-hidden="true" />
+          {{ makingVip ? 'Making the code...' : 'Make a VIP code' }}
+        </button>
+        <div v-if="vipCode" class="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 py-1 pl-3 pr-1" role="status">
+          <span class="select-all font-mono text-lg font-bold tracking-wider text-slate-900">{{ vipCode }}</span>
+          <button type="button" class="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" @click="copyVipCode">
+            <Copy class="h-4 w-4" aria-hidden="true" />
+            Copy
+          </button>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
