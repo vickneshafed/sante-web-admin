@@ -95,6 +95,10 @@ export const useMenu = () => {
         page: number,
         page_size: number,
         search?: string,
+        category_id?: string,
+        status?: string,
+        product_id?: string,
+        is_store_outlet?: boolean,
     }) => {
         try {
             const response = await $fetch(`/api/business/products/with-filters`, {
@@ -215,6 +219,7 @@ export const useMenu = () => {
                 is_grab_food: product.is_grab_food,
                 is_shopee_food: product.is_shopee_food,
                 sort_order: product.sort_order,
+                kcal: product.kcal,
                 modifier_groups: product.modifier_groups,
                 ingredients: product.ingredients,
                 grab_food_info: product.grab_food_info,
@@ -238,6 +243,28 @@ export const useMenu = () => {
         } catch (error: any) {
             throw error
         }
+    }
+
+    // One product, in the same shape as a row of the list. A backend from before 8 Dec 2026 ignores product_id and
+    // answers with a page of the list, so the product is looked for in the answer and, failing that, in the whole list.
+    const getProductByID = async (businessID: string, productID: string): Promise<Product | null> => {
+        const one: any = await getAllMenuProducts({ business_id: businessID, page: 1, page_size: 1, product_id: productID })
+        const found = (one?.data ?? []).find((p: Product) => p.id === productID)
+        if (found) return found
+        const all: any = await getAllMenuProducts({ business_id: businessID, page: 1, page_size: 1000 })
+        return (all?.data ?? []).find((p: Product) => p.id === productID) ?? null
+    }
+
+    // Shows or hides one product in the app ("Display in Store Outlet") and changes nothing else about it.
+    const setProductStoreOutlet = async (businessID: string, productID: string, isStoreOutlet: boolean) => {
+        return await $fetch<{ message: string }>(`/api/products/set-store-outlet/${productID}`, {
+            method: 'PUT',
+            baseURL: baseUrl,
+            headers: {
+                Authorization: `Bearer ${token.value?.toString().trim().replace('Bearer ', '')}`
+            },
+            body: { business_id: businessID, is_store_outlet: isStoreOutlet }
+        })
     }
 
     const deleteProductByID = async (product: Product, businessID: string) => {
@@ -809,6 +836,8 @@ export const useMenu = () => {
         getAllCategories,
         getAllSubCategories,
         editProductByID,
+        getProductByID,
+        setProductStoreOutlet,
         deleteProductByID,
         editCategoryByID,
         deleteCategoryByID,

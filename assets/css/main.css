@@ -19,33 +19,42 @@
   opacity: 0;
 }
 
-.btn-primary {
-  @apply bg-primary 
-  hover:bg-green-700 
-  text-white 
-  text-sm 
-  transition-all 
-  duration-200 
-  flex items-center 
-  gap-1 
-  px-3 py-2 
-  rounded-md 
-  border border-green-700;
+/* The admin's shared look. Pages use these names so that a page, a card or a button is the same everywhere.
+   Buttons are at least 44px tall: easy to hit with a finger on a tablet at the counter. */
+.app-page {
+  @apply flex min-h-full w-full flex-col gap-4 p-4 sm:p-6 lg:p-8;
 }
 
+.app-card {
+  @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+}
+
+/* The main action of a page: Save, Add. One per page where possible. */
+.btn-primary {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-900
+  bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-200
+  hover:border-slate-800 hover:bg-slate-800
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2
+  disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+/* Every other action: Close, Cancel, Export. */
+.btn-outline,
 .btn-primary-outline {
-  @apply bg-white 
-  hover:bg-primary 
-  hover:text-white
-  text-primary 
-  text-sm 
-  transition-all 
-  duration-200 
-  flex items-center 
-  gap-1 
-  px-3 py-2 
-  rounded-md 
-  border border-primary;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300
+  bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition-colors duration-200
+  hover:bg-slate-50
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2
+  disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+/* An action that removes something. */
+.btn-danger {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-600
+  bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-200
+  hover:border-red-700 hover:bg-red-700
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2
+  disabled:cursor-not-allowed disabled:opacity-60;
 }
 
 .btn-secondary {

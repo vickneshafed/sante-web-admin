@@ -77,7 +77,7 @@ const handleAddModifierGroup = async () => {
             description: 'Modifier Group created successfully',
             variant: 'success'
         })
-        router.push('/product/products')
+        router.push('/product/modifiers')
     } catch (e) {
         console.log(e)
         toast({
@@ -89,7 +89,7 @@ const handleAddModifierGroup = async () => {
 }
 
 const handleCancel = () => {
-    router.push('/product/products')
+    router.push('/product/modifiers')
 }
 
 const handleAddVariant = () => {

@@ -36,7 +36,7 @@ export interface Product {
     cost: number
     base_price?: number
     price: number
-    kcal?: number
+    kcal?: number | null
     image_url?: string
     is_store_outlet: boolean
     is_grab_food: boolean

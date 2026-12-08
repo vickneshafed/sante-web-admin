@@ -85,7 +85,7 @@ const handleEditModifierGroup = async () => {
             description: 'Modifier Group updated successfully',
             variant: 'success'
         })
-        await router.push('/product/products')
+        await router.push('/product/modifiers')
     } catch (e) {
         toast({
             title: 'Error',
@@ -110,7 +110,7 @@ const handleOptionImageSelected = (option: ModifierGroupOption, files: File[]) =
 }
 
 const handleCancel = () => {
-    router.push('/product/products')
+    router.push('/product/modifiers')
 }
 
 const handleAddVariant = () => {
