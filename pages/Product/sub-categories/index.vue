@@ -212,7 +212,7 @@ const data = ref<ProductSubCategory[]>([
                 <template #toolbar-buttons>
                     <Button v-if="checkPermission('create_product')" class="btn-primary px-3 py-2 rounded-lg" @click="handleAddSubCategory">
                         <Icon icon="ph:plus-bold" class="w-4 h-4 m-1" />
-                        Add Sub Category
+                        Add a sub-category
                     </Button>
                 </template>
             </DynamicTable>

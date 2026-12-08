@@ -157,38 +157,9 @@ watch(search, (newVal: string) => {
 <style scoped></style>
 
 <template>
-  <div class="p-6">
-    <Breadcrumb class="mb-6">
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink>
-            Home
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbLink>
-            User Management
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>
-            User Administration
-          </BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
 
-    <div class="flex flex-row items-center my-8  gap-4">
-      <div class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-        <Icon icon="heroicons:flag" class="w-6 h-6" />
-      </div>
-      <span class="flex flex-col">
-        <h1 class="text-2xl font-bold">User Administration</h1>
-        <span class="text-sm text-gray-500">Manage user accounts</span>
-      </span>
-    </div>
+    <PageHeader class="mb-6" />
 
     <div class="flex flex-row justify-between items-center mb-4">
       <div class="relative w-96">
@@ -204,7 +175,7 @@ watch(search, (newVal: string) => {
       <Button @click="createUser"
         class="btn-primary">
         <Icon icon="ph:plus-bold" class="w-4 h-4" />
-        Create User
+        Add a user
       </Button>
     </div>
 

@@ -162,63 +162,16 @@ async function triggerUpdateAllOutletOperationSchedule(data: any) {
 
 <template>
   <div class="w-full h-full">
-    <div class="bg-white shadow-md rounded-b-xl border-t py-5 px-8 mt-2 z-10 relative flex items-center">
-      <div class="flex-1 min-w-0">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink>
-                <NuxtLink to="/">
-                  <p class="text-md">Home</p>
-                </NuxtLink>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>
-                <p class="text-md text-gray-500">Operation</p>
-              </BreadcrumbPage>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>
-                <p class="text-md text-primary font-semibold">Schedule</p>
-              </BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-    </div>
-
-    <div class="py-6 px-12 bg-gray-100 min-h-screen">
-      <div class="bg-white rounded-lg p-4 flex flex-col gap-4">
-        <!-- Header title of page -->
-        <div class="flex items-center justify-between w-full gap-4">
-            <p class="text-lg ml-3">
-              Operation Schedule
-            </p>
-            <div class="flex items-center gap-2">
-                <!-- <button v-if="!isDraggable" class="btn-primary flex items-center gap-2" @click="isDraggable = !isDraggable" type="button">
-                    <Icon icon="heroicons:bars-4" class="w-5 h-5" />
-                    Arrange Order
-                </button>
-                <button
-                    v-if="isDraggable"
-                    class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-md transition-all duration-200"
-                    @click="isDraggable = !isDraggable"
-                    type="button"
-                >
-                    Save
-                </button> -->
-                <button class="btn-primary flex items-center gap-2"
-                  v-if="!isEditing"
-                  type="button" @click="startEdit">
-                  <Icon icon="heroicons:pencil-square" class="w-5 h-5" />
-                  Edit Schedule
-                </button>
-            </div>
-        </div>
-
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+        <PageHeader class="mb-6">
+            <button class="btn-primary flex items-center gap-2"
+              v-if="!isEditing"
+              type="button" @click="startEdit">
+              <Icon icon="heroicons:pencil-square" class="w-5 h-5" />
+              Change opening hours
+            </button>
+        </PageHeader>
+      <div class="app-card flex flex-col gap-4 p-4">
         <div>
             <div class="border-t border-dashed border-gray-300"></div>
             <!-- <div class="flex items-center gap-2 w-full my-2">
@@ -273,7 +226,7 @@ async function triggerUpdateAllOutletOperationSchedule(data: any) {
               <button
                 :disabled="isLoading"
                 @click="saveEdit"
-                class="px-4 py-2 rounded-lg bg-primary text-white font-semibold shadow hover:bg-primary-dark transition"
+                class="btn-primary"
               >
                 {{ isLoading ? 'Saving...' : 'Save' }} <Icon icon="mdi:loading" v-if="isLoading" class="animate-spin" />
               </button>

@@ -4,15 +4,6 @@ import { Icon } from '@iconify/vue'
 import { h, ref, computed, onMounted, onActivated } from 'vue'
 import DataTable from '@/components/custom/DataTable.vue'
 import type { ColumnDef } from '@tanstack/vue-table'
-import {
-  Breadcrumb,
-  BreadcrumbEllipsis,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { icons } from 'lucide-vue-next'
 import { useRoles } from '@/composables/useRoles'
 import type { Role } from '@/types/user'
@@ -196,48 +187,19 @@ const handleConfirmDelete = async () => {
 <style scoped></style>
 
 <template>
-  <div class="p-6">
-    <Breadcrumb class="mb-6">
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink>
-            Home
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbLink>
-            User Management
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>
-            Access Control
-          </BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
 
-    <div class="flex flex-row items-center my-8  gap-4">
-      <div class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-        <Icon icon="heroicons:flag" class="w-6 h-6" />
-      </div>
-      <span class="flex flex-col">
-        <h1 class="text-2xl font-bold">Access Control</h1>
-        <span class="text-sm text-gray-500">Manage user roles and permissions</span>
-      </span>
-    </div>
+    <PageHeader class="mb-6" />
 
     <DataTable :columns="columns" :data="roles" searchKey="name" empty-title="No Role Found"
       empty-description="You haven't added any role yet. Please create a role to get started."
-      empty-button-label="Create Role" @empty-state-action="createRole" @viewAll="handleViewAll"
+      empty-button-label="Add a role" @empty-state-action="createRole" @viewAll="handleViewAll"
       @toggleFilters="handleToggleFilters">
       <template #toolbar-buttons>
         <Button @click="createRole"
           class="btn-primary">
           <Icon icon="ph:plus-bold" class="w-4 h-4" />
-          Create Role
+          Add a role
         </Button>
       </template>
     </DataTable>

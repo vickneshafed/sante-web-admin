@@ -1,15 +1,9 @@
 <template>
-  <div class="px-5 w-full bg-white h-screen overflow-hidden overflow-y-auto pt-6 flex flex-col pb-[350px]">
-    <!-- Header -->
-    <div class="flex flex-col gap-2 w-full mt-2">
-      <h1 class="text-2xl font-bold text-[#011B1F]">Free Item Promo</h1>
-      <p class="text-sm text-gray-500">
-        Each customer can redeem one free item while the promo is running. It appears on the app's home page.
-      </p>
-    </div>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+    <PageHeader subtitle="Each customer can redeem one free item while the promo is running. It appears on the app's home page." />
 
     <!-- Create / edit form -->
-    <div class="mt-6 max-w-2xl border border-gray-200 rounded-lg p-5">
+    <div class="app-card mt-6 max-w-2xl p-5">
       <h2 class="font-semibold text-[#011B1F] mb-4">{{ editingId ? 'Edit promo' : 'New promo' }}</h2>
 
       <div class="flex flex-col gap-4 text-sm">

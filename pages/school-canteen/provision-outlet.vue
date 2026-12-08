@@ -2,14 +2,6 @@
 import { Icon } from '@iconify/vue'
 import BusinessDetailsForm from '~/components/custom/business/BusinessDetailsForm.vue'
 import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
-import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -78,7 +70,7 @@ const handleDialogClose = () => {
 </script>
 
 <template>
-    <div class="p-8 max-w-5xl mx-auto">
+    <div class="mx-auto min-h-full w-full max-w-5xl p-4 sm:p-6 lg:p-8">
         <Dialog :open="showSuccessDialog" @update:open="showSuccessDialog = $event">
             <DialogContent class="rounded-[2rem] border-none shadow-2xl">
                 <DialogHeader class="items-center text-center pt-6">
@@ -99,33 +91,7 @@ const handleDialogClose = () => {
         </Dialog>
 
         <div class="space-y-8">
-            <!-- Breadcrumb Navigation -->
-            <Breadcrumb>
-                <BreadcrumbList>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink @click="navigateTo('/')" class="cursor-pointer">Home</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                        <BreadcrumbLink @click="navigateToSchoolOutlets" class="cursor-pointer">School-based Outlets</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>Provision Outlet</BreadcrumbPage>
-                    </BreadcrumbItem>
-                </BreadcrumbList>
-            </Breadcrumb>
-
-            <!-- Header -->
-            <div class="flex items-center gap-6 border-b border-slate-100 pb-8">
-                <div class="flex items-center justify-center w-16 h-16 bg-white border border-slate-100 rounded-2xl shadow-sm">
-                    <Icon icon="heroicons:academic-cap" class="w-8 h-8 text-slate-400" />
-                </div>
-                <div>
-                    <h1 class="text-3xl font-black text-slate-900 tracking-tight">Provision School Outlet</h1>
-                    <p class="text-slate-500 font-medium">Register a new educational catering or retail entity into the Santé network.</p>
-                </div>
-            </div>
+            <PageHeader title="Add a school outlet" subtitle="A school canteen or shop that will take orders through Santé." back="/school-canteen" />
 
             <!-- Form following Business pattern -->
             <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-2 overflow-hidden">

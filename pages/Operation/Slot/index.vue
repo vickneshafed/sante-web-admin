@@ -203,60 +203,12 @@ async function triggerToggleSlotAvailability(slot: OutletOperationTimeSlot) {
 </script>
 
 <template>
-  <div class="w-full h-full pb-8 bg-gradient-to-b from-slate-50 via-slate-100 to-slate-200 min-h-screen">
-    <!-- Header -->
-    <div class="bg-white shadow-md rounded-b-xl border-t py-5 px-8 mt-2 z-10 relative flex items-center">
-      <div class="flex-1 min-w-0">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink>
-                <NuxtLink to="/">
-                  <p class="text-md">Home</p>
-                </NuxtLink>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>
-                <p class="text-md text-gray-500">Operation</p>
-              </BreadcrumbPage>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>
-                <p class="text-md text-primary font-semibold">Order Slot</p>
-              </BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-    </div>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+    <PageHeader class="mb-6" />
 
     <!-- Main Card -->
-    <div class="py-7 sm:px-14 container mx-auto min-h-screen flex flex-col gap-6">
-      <div class="rounded-2xl bg-white shadow border flex flex-col gap-0 sm:gap-3 px-0 sm:px-6 py-4 sm:py-7">
-
-        <!-- Title & Actions -->
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 px-6 pb-2">
-          <div>
-            <h1 class="text-xl md:text-2xl font-semibold mb-1 tracking-tight text-slate-900">
-              Slot Time Table
-            </h1>
-            <div class="text-slate-500 text-sm">
-              Manage operational slots across all outlets. Shift rows, slot columns, modern look.
-            </div>
-          </div>
-          <div class="flex items-center gap-2 mt-1 ml-auto">
-            <!-- <button
-              v-if="!isEditing"
-              @click="startEdit"
-              class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white font-semibold shadow hover:bg-primary/90 transition text-base">
-              <Icon icon="heroicons:pencil-square" class="w-5 h-5" />
-              Edit Slots
-            </button> -->
-          </div>
-        </div>
+    <div class="flex flex-col gap-6">
+      <div class="app-card flex flex-col gap-0 px-0 py-4 sm:gap-3 sm:px-6 sm:py-5">
         <!-- Filter Selector -->
         <div class="flex items-center justify-end px-6 pt-1 sm:pt-0">
           <div class="min-w-[220px]">
@@ -293,7 +245,7 @@ async function triggerToggleSlotAvailability(slot: OutletOperationTimeSlot) {
               <button
                 :disabled="isLoading"
                 @click="saveEdit"
-                class="px-4 py-2 rounded-md bg-primary text-white font-semibold shadow hover:bg-primary-dark transition flex items-center gap-1"
+                class="btn-primary"
               >
                 <span>{{ isLoading ? 'Saving...' : 'Save' }}</span>
                 <Icon icon="mdi:loading" v-if="isLoading" class="animate-spin w-4 h-4" />

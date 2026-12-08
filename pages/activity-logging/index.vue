@@ -235,32 +235,9 @@ const handleFilterSubmit = async (filter: {
 <style scoped></style>
 
 <template>
-  <div class="p-6">
-    <Breadcrumb class="mb-6">
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink>
-            Home
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>
-            Activity Logging
-          </BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
 
-    <div class="flex flex-row items-center my-8  gap-4">
-      <div class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-        <Icon icon="heroicons:flag" class="w-6 h-6" />
-      </div>
-      <span class="flex flex-col">
-        <h1 class="text-2xl font-bold">Activity Log</h1>
-        <span class="text-sm text-gray-500">Manage activity logs</span>
-      </span>
-    </div>
+    <PageHeader class="mb-6" />
 
     <DynamicTable 
       :columns="columns" 

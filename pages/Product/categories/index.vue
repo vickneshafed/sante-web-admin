@@ -299,7 +299,7 @@ const data = ref<ProductCategory[]>([
                 @click="toggleReordering"
             >
                 <Icon :icon="isReordering ? 'heroicons:check' : 'heroicons:arrows-up-down'" class="w-4 h-4 m-1" />
-                {{ isReordering ? (isSavingOrder ? 'Saving...' : 'Done Reordering') : 'Reorder' }}
+                {{ isReordering ? (isSavingOrder ? 'Saving...' : 'Save the order') : 'Change the order' }}
             </Button>
         </PageHeader>
         <!-- Content of page -->
@@ -321,7 +321,7 @@ const data = ref<ProductCategory[]>([
             <!-- Reorder mode: drag rows to set the order customers see in the app -->
             <div v-if="isReordering" class="w-full">
                 <p class="text-sm text-gray-500 mb-4">
-                    Drag categories into the order you want them to appear in the app, then choose Done Reordering to save.
+                    Drag categories into the order you want them to appear in the app, then press Save the order.
                 </p>
                 <draggable v-model="data" item-key="id" animation="200" handle=".drag-handle" class="flex flex-col gap-2">
                     <template #item="{ element, index }">
@@ -366,7 +366,7 @@ const data = ref<ProductCategory[]>([
                     </Button>
                     <Button v-if="checkPermission('create_product')" class="btn-primary px-3 py-2 rounded-lg" @click="handleAddCategory">
                         <Icon icon="ph:plus-bold" class="w-4 h-4 m-1" />
-                        Add Category
+                        Add a category
                     </Button>
                 </template>
             </DynamicTable>

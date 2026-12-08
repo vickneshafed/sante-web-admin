@@ -224,63 +224,17 @@ const handleUnassignUserFromGroup = async (outletGroupId: string, userId: string
 
 <template>
   <div>
-    <div class="container py-6">
-      <Breadcrumb class="mb-6">
-          <BreadcrumbList>
-              <BreadcrumbItem>
-                  <BreadcrumbLink>
-                      Home
-                  </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                  <BreadcrumbLink>
-                      <NuxtLink to="/business">
-                          Business Management
-                      </NuxtLink>
-                  </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                  <BreadcrumbLink>
-                      <NuxtLink to="/business/business-details">
-                          Business Details
-                      </NuxtLink>
-                  </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                  <BreadcrumbPage>
-                      Outlet Group
-                  </BreadcrumbPage>
-              </BreadcrumbItem>
-          </BreadcrumbList>
-      </Breadcrumb>
-      <div class="flex flex-row items-center my-8 gap-4">
-          <div
-              class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-              <Icon icon="heroicons:building-storefront" class="w-6 h-6" />
-          </div>
-          <span class="flex flex-col">
-              <h1 class="text-2xl font-bold">Outlet Group</h1>
-              <span class="text-sm text-gray-500">View and manage outlet group</span>
-          </span>
-          <Button v-if="!isOutletAdmin()" variant="outline" @click="handleCancel" class="ml-auto">
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+      <PageHeader class="mb-6" title="Outlet groups" subtitle="Outlets put together in a group." back="/business/business-details">
+          <Button v-if="!isOutletAdmin()" variant="outline" @click="handleCancel">
             <Icon icon="heroicons:arrow-left" class="mr-2" />
             Back
           </Button>
-      </div>
-
-      <div class="flex justify-end">
-        <Button
-          v-if="checkPermission && checkPermission('create_outlet')"
-          class="btn-primary"
-          @click="handleAddOutletGroup"
-        >
-          <Icon icon="ph:plus-bold" class="w-4 h-4 mr-2" />
-          Add Outlet Group
-        </Button>
-      </div>
+          <Button v-if="checkPermission && checkPermission('create_outlet')" class="btn-primary" @click="handleAddOutletGroup">
+            <Icon icon="ph:plus-bold" class="w-4 h-4 mr-2" />
+            Add a group
+          </Button>
+      </PageHeader>
 
       <div class="mt-4">
         <div class="border border-gray-300 rounded-lg p-6 shadow-sm mb-4" v-for="outletGroup in outletGroups" :key="outletGroup.id">

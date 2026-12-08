@@ -5,15 +5,6 @@ import { useRouter } from 'vue-router'
 import { ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import {
-    Breadcrumb,
-    BreadcrumbEllipsis,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
-import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -104,7 +95,7 @@ const handleDialogClose = () => {
 </script>
 
 <template>
-    <div>
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
         <Dialog :open="showSuccessDialog" @update:open="showSuccessDialog = $event">
             <DialogContent>
                 <DialogHeader>
@@ -121,51 +112,8 @@ const handleDialogClose = () => {
             </DialogContent>
         </Dialog>
         <form @submit.prevent="handleEditRole" class="space-y-6">
-            <div class="p-2 bg-white">
-                <div class="p-6">
-                    <Breadcrumb class="mb-6">
-                        <BreadcrumbList>
-                            <BreadcrumbItem>
-                                <BreadcrumbLink>
-                                    Home
-                                </BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem>
-                                <BreadcrumbLink>
-                                    <NuxtLink to="/user">
-                                        User Management
-                                    </NuxtLink>
-                                </BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem>
-                                <BreadcrumbLink>
-                                    <NuxtLink to="/user/access-control">
-                                        Access Control
-                                    </NuxtLink>
-                                </BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem>
-                                <BreadcrumbPage>
-                                    Edit Role
-                                </BreadcrumbPage>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                    <div class="flex flex-row items-center my-8  gap-4">
-                        <div
-                            class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-                            <Icon icon="heroicons:flag" class="w-6 h-6" />
-                        </div>
-                        <span class="flex flex-col">
-                            <h1 class="text-2xl font-bold">Edit Role</h1>
-                            <span class="text-sm text-gray-500">Edit a role to manage user permissions</span>
-                        </span>
-                    </div>
-                </div>
-
+            <PageHeader class="mb-6" title="Edit role" back="/user/access-control" />
+            <div class="app-card p-4 sm:p-6">
                 <RoleDetailsForm 
                     mode="edit"
                     :initial-data="roleStore.selectedRole"

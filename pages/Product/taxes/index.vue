@@ -11,14 +11,6 @@ import type { Meta } from '@/types/common'
 import AddTax from '@/pages/Product/taxes/add-tax.vue'
 import EditTax from '@/pages/Product/taxes/edit-tax.vue'
 import CustomAlertDialog from '~/components/custom/dialog/CustomAlertDialog.vue'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 
 const { getAllTaxes, deleteTax } = useTax()
 const { me, getMe, checkPermission } = useUsers()
@@ -193,7 +185,7 @@ const data = ref<Tax[]>([])
                 <template #toolbar-buttons>
                     <Button v-if="checkPermission('create_product')" class="btn-primary px-3 py-2 rounded-lg" @click="handleAddTax">
                         <Icon icon="ph:plus-bold" class="w-4 h-4 m-1" />
-                        Add Tax
+                        Add a tax
                     </Button>
                 </template>
             </DynamicTable>

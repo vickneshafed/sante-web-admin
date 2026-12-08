@@ -388,52 +388,13 @@ watch(searchName, (newVal: string) => {
 
 <template>
     <div>
-        <div class="container py-6">
-          <Breadcrumb class="mb-6">
-              <BreadcrumbList>
-                  <BreadcrumbItem>
-                      <BreadcrumbLink>
-                          Home
-                      </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                      <BreadcrumbLink>
-                          <NuxtLink to="/business">
-                              Business Management
-                          </NuxtLink>
-                      </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                      <BreadcrumbLink>
-                          <NuxtLink to="/business/business-details">
-                              Business Details
-                          </NuxtLink>
-                      </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                      <BreadcrumbPage>
-                          Outlet Details
-                      </BreadcrumbPage>
-                  </BreadcrumbItem>
-              </BreadcrumbList>
-          </Breadcrumb>
-          <div class="flex flex-row items-center my-8 gap-4">
-              <div
-                  class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-                  <Icon icon="heroicons:building-storefront" class="w-6 h-6" />
-              </div>
-              <span class="flex flex-col">
-                  <h1 class="text-2xl font-bold">Outlet Details</h1>
-                  <span class="text-sm text-gray-500">View outlet details and manage outlet</span>
-              </span>
-              <Button v-if="!isOutletAdmin()" variant="outline" @click="handleCancel" class="ml-auto">
+        <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+          <PageHeader class="mb-6">
+              <Button v-if="!isOutletAdmin()" variant="outline" @click="handleCancel">
                 <Icon icon="heroicons:arrow-left" class="mr-2" />
                 Back
               </Button>
-          </div>
+          </PageHeader>
       
           <div>
               <div class="flex flex-col gap-4">
@@ -532,7 +493,7 @@ watch(searchName, (newVal: string) => {
                         <Button v-if="checkPermission('create_user')" @click="handleAddUserButton"
                             class="btn-primary">
                             <Icon icon="ph:plus-bold" class="w-4 h-4" />
-                            Add User
+                            Add a user
                         </Button>
                     </div>
                     <DynamicTable 

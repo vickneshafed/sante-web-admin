@@ -1,15 +1,11 @@
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h2 class="text-2xl font-bold tracking-tight">Events Management</h2>
-        <p class="text-sm text-gray-500 mt-1">Manage parties and events for your customers.</p>
-      </div>
-      <Button @click="$router.push('/Operation/events/creation')" class="bg-primary hover:bg-primary/90 text-white">
-        <Icon name="heroicons:plus" class="w-4 h-4 mr-2" />
-        Create Event
-      </Button>
-    </div>
+  <div class="min-h-full w-full space-y-6 p-4 sm:p-6 lg:p-8">
+    <PageHeader>
+      <NuxtLink to="/operation/events/creation" class="btn-primary">
+        <Icon name="heroicons:plus" class="w-4 h-4" />
+        Add an event
+      </NuxtLink>
+    </PageHeader>
 
     <!-- Loading State -->
     <div v-if="loading" class="flex justify-center items-center py-12">
@@ -26,7 +22,7 @@
       <div class="mt-6">
         <Button @click="$router.push('/Operation/events/creation')" variant="outline">
           <Icon name="heroicons:plus" class="w-4 h-4 mr-2" />
-          Create Event
+          Add an event
         </Button>
       </div>
     </div>

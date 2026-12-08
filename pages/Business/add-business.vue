@@ -2,15 +2,6 @@
 import { Icon } from '@iconify/vue'
 import BusinessDetailsForm from '~/components/custom/business/BusinessDetailsForm.vue'
 import {
-    Breadcrumb,
-    BreadcrumbEllipsis,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
-import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -89,7 +80,7 @@ const handleDialogClose = () => {
 }
 </script>
 <template>
-    <div class="p-6">
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
         <Dialog :open="showSuccessDialog" @update:open="showSuccessDialog = $event">
             <DialogContent>
                 <DialogHeader>
@@ -106,42 +97,8 @@ const handleDialogClose = () => {
             </DialogContent>
         </Dialog>
         <form @submit.prevent="handleCreateBusiness" class="space-y-6">
-            <div class="p-2 bg-white">
-                <div class="">
-                    <Breadcrumb class="mb-6">
-                        <BreadcrumbList>
-                            <BreadcrumbItem>
-                                <BreadcrumbLink>
-                                    Home
-                                </BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem>
-                                <BreadcrumbLink>
-                                    <NuxtLink to="/business">
-                                        Business Management
-                                    </NuxtLink>
-                                </BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem>
-                                <BreadcrumbPage>
-                                    Create Business
-                                </BreadcrumbPage>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                    <div class="flex flex-row items-center my-8  gap-4">
-                        <div
-                            class="flex items-center border border-gray-300 rounded-md p-2 shadow-md hover:shadow-lg transition-shadow">
-                            <Icon icon="heroicons:flag" class="w-6 h-6" />
-                        </div>
-                        <span class="flex flex-col">
-                            <h1 class="text-2xl font-bold">Create Business</h1>
-                            <span class="text-sm text-gray-500">Create a new business</span>
-                        </span>
-                    </div>
-                </div>
+            <PageHeader class="mb-6" title="Add a business" back="/business" />
+            <div class="app-card p-4 sm:p-6">
 
                 <BusinessDetailsForm 
                     mode="create"

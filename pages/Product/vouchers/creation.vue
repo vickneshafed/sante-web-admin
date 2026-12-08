@@ -1,24 +1,9 @@
 <template>
-  <div class="px-5 w-full bg-white h-screen overflow-hidden overflow-y-auto pt-6 flex flex-col pb-[350px]">
-    <!-- Header -->
-    <div class="flex flex-col gap-2 w-full mt-2">
-      <div class="flex items-center gap-1 cursor-pointer" @click="$router.push('/Product/vouchers')">
-        <Icon name="mdi:home-outline" class="text-xl text-[#011B1F] opacity-50" />
-        <Icon name="mdi:chevron-right" class="text-xl text-[#011B1F] opacity-50" />
-        <div class="text-[#011B1F] opacity-50 font-medium text-sm">Vouchers</div>
-        <Icon name="mdi:chevron-right" class="text-xl text-[#011B1F] opacity-50" />
-        <div class="bg-[#10B981] px-2 py-1 rounded-md text-white font-medium flex items-center gap-2 text-sm shadow-md">
-          <Icon name="mdi:plus-circle-outline" class="text-lg text-white" /> Create Voucher
-        </div>
-      </div>
-      <div class="font-bold text-lg text-[#011B1F]">Create New Loyalty Reward</div>
-      <div class="text-[#011B1F] opacity-60 text-sm">
-        Configure a new loyalty voucher that customers can redeem using their points.
-      </div>
-    </div>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+    <PageHeader class="mb-6" title="Add a voucher" subtitle="A reward that customers get with their points." back="/product/vouchers" />
 
     <!-- Form -->
-    <div class="mt-8 max-w-2xl bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
+    <div class="app-card max-w-2xl p-4 sm:p-6">
       <div class="flex flex-col gap-6">
         
         <!-- Name -->
@@ -68,10 +53,10 @@
       </div>
 
       <div class="mt-8 flex justify-end gap-3">
-        <button class="h-11 px-6 border border-gray-200 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors" @click="$router.push('/Product/vouchers')">Cancel</button>
-        <button :disabled="loading" class="h-11 px-8 bg-[#10B981] hover:bg-[#059669] text-white rounded-md text-sm font-medium shadow-md disabled:opacity-50 transition-colors" @click="submit">
-          <span v-if="loading">Creating...</span>
-          <span v-else>Create Voucher</span>
+        <button type="button" class="btn-outline" @click="$router.push('/product/vouchers')">Cancel</button>
+        <button type="button" :disabled="loading" class="btn-primary" @click="submit">
+          <span v-if="loading">Saving...</span>
+          <span v-else>Add voucher</span>
         </button>
       </div>
     </div>

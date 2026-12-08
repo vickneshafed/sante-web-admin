@@ -97,39 +97,16 @@ const handlePageSizeChange = (newSize: number) => {
 </script>
 
 <template>
-  <div class="p-8 max-w-7xl mx-auto space-y-8">
-    <!-- Breadcrumb following pattern -->
-    <Breadcrumb class="mb-6">
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink>Home</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>School-based Outlets</BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
-
-    <!-- Header Section following Business pattern -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-100 pb-8">
-      <div>
-        <h1 class="text-4xl font-black text-slate-900 tracking-tight">{{ pageTitle }}</h1>
-        <p class="mt-2 text-lg text-slate-500 max-w-2xl font-medium">{{ pageDescription }}</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <Button 
-          @click="navigateTo('/school-canteen/provision-outlet')"
-          class="bg-primary hover:bg-green-700 text-white px-8 py-6 rounded-2xl font-bold shadow-lg shadow-green-100 transition-all hover:-translate-y-1 active:scale-95"
-        >
-          <Icon icon="ph:plus-bold" class="w-5 h-5 mr-2" />
-          Provision Outlet
-        </Button>
-      </div>
-    </div>
+  <div class="min-h-full w-full space-y-6 p-4 sm:p-6 lg:p-8">
+    <PageHeader>
+      <NuxtLink to="/school-canteen/provision-outlet" class="btn-primary">
+        <Icon icon="ph:plus-bold" class="w-4 h-4" />
+        Add a school outlet
+      </NuxtLink>
+    </PageHeader>
 
     <!-- Data Table Container following Business pattern -->
-    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="app-card overflow-hidden">
       <DynamicTable 
         :columns="columns" 
         :data="outlets" 

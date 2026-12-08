@@ -135,40 +135,15 @@ const handlePageChange = async (newPage: number) => {
 <style scoped></style>
 
 <template>
-  <div class="p-6">
-    <Breadcrumb class="mb-6">
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink>
-            Home
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>
-            Business Management
-          </BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+    <PageHeader class="mb-6">
+      <NuxtLink to="/business/add-business" class="btn-primary">
+        <Icon icon="ph:plus-bold" class="w-4 h-4" />
+        Add a business
+      </NuxtLink>
+    </PageHeader>
 
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-8 gap-4 border-b border-gray-200 pb-6">
-      <div class="flex flex-col">
-        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Business Listing</h1>
-        <p class="text-slate-500 mt-1 max-w-2xl">Manage your organizational clients and their business entities through a unified management interface.</p>
-      </div>
-      <div class="flex items-center gap-3">
-         <slot name="toolbar-buttons">
-          <Button @click="navigateTo('/business/add-business')"
-            class="bg-primary hover:bg-green-700 text-white px-6 py-2 rounded-full font-bold shadow-lg shadow-green-100 transition-all hover:-translate-y-0.5">
-            <Icon icon="ph:plus-bold" class="w-4 h-4 mr-2" />
-            Add Business
-          </Button>
-        </slot>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="app-card overflow-hidden">
       <DynamicTable 
         :columns="columns" 
         :data="businesses" 

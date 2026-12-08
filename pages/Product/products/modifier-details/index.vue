@@ -1,14 +1,5 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
-import {
-  Breadcrumb,
-  BreadcrumbEllipsis,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { useToast } from '~/components/ui/toast/use-toast'
 import { h, ref, onMounted } from 'vue'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -56,16 +47,12 @@ const editModifier = () => {
 <template>
     <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
 
-         <PageHeader class="mb-6" title="Group details" back="/product/modifiers" />
-
-        <div class="w-full rounded-xl flex flex-col md:flex-row items-start justify-center">
-            <div class="w-full md:w-[80%] max-w-[1000px] flex flex-col p-2.5 gap-2.5 items-end">
-                <Button v-if="checkPermission('create_product')" variant="outline" class="bg-[#00A859] text-white" @click="editModifier">
-                    <Icon icon="heroicons:pencil" class="w-4 h-4" />
-                    Edit
-                </Button>
-            </div>
-        </div>
+         <PageHeader class="mb-6" title="Group details" back="/product/modifiers">
+            <button v-if="checkPermission('create_product')" type="button" class="btn-primary" @click="editModifier">
+                <Icon icon="heroicons:pencil" class="w-4 h-4" />
+                Edit
+            </button>
+        </PageHeader>
 
         <!-- Modifier Creation Form -->
         <div class="w-full min-h-[200px] rounded-xl flex flex-col md:flex-row items-start justify-center">

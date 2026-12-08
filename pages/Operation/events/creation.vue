@@ -1,18 +1,6 @@
 <template>
-  <div class="max-w-3xl mx-auto space-y-6 pb-12">
-    <div class="flex items-center space-x-2 text-sm text-gray-500 mb-4">
-      <NuxtLink to="/Operation/events" class="hover:text-primary transition-colors flex items-center">
-        <Icon name="heroicons:home" class="w-4 h-4 mr-1" />
-        Events
-      </NuxtLink>
-      <Icon name="heroicons:chevron-right" class="w-4 h-4" />
-      <span class="text-gray-900 font-medium">Create Event</span>
-    </div>
-
-    <div>
-      <h2 class="text-2xl font-bold tracking-tight text-gray-900">Create New Event</h2>
-      <p class="text-sm text-gray-500 mt-1">Add a new party or event to the mobile app gallery.</p>
-    </div>
+  <div class="mx-auto min-h-full w-full max-w-3xl space-y-6 p-4 pb-12 sm:p-6 lg:p-8">
+    <PageHeader title="Add an event" subtitle="A party or event shown in the app's gallery." back="/operation/events" />
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
       <div class="p-6 space-y-6">
@@ -51,12 +39,12 @@
         <Button variant="outline" @click="$router.push('/Operation/events')" class="bg-white">
           Cancel
         </Button>
-        <Button @click="submit" :disabled="loading" class="bg-primary hover:bg-primary/90 text-white min-w-[120px]">
+        <Button @click="submit" :disabled="loading" class="btn-primary min-w-[120px]">
           <span v-if="loading" class="flex items-center">
             <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
             Creating...
           </span>
-          <span v-else>Create Event</span>
+          <span v-else>Add event</span>
         </Button>
       </div>
     </div>

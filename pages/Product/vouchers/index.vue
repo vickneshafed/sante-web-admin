@@ -1,28 +1,13 @@
 <template>
-  <div class="px-5 w-full bg-white h-screen overflow-hidden overflow-y-auto pt-6 flex flex-col pb-[350px]">
-    <!-- Header -->
-    <div class="flex flex-col gap-2 w-full mt-2">
-      <div class="flex items-center gap-1 cursor-pointer" @click="$router.push('/Product/products')">
-        <Icon name="mdi:home-outline" class="text-xl text-[#011B1F] opacity-50" />
-        <Icon name="mdi:chevron-right" class="text-xl text-[#011B1F] opacity-50" />
-        <div class="bg-[#10B981] px-2 py-1 rounded-md text-white font-medium flex items-center gap-2 text-sm shadow-md">
-          <Icon name="mdi:gift-outline" class="text-lg text-white" /> Vouchers & Rewards
-        </div>
-      </div>
-      <div class="font-bold text-lg text-[#011B1F]">Vouchers Management</div>
-      <div class="text-[#011B1F] opacity-60 text-sm">
-        Manage loyalty vouchers, points redemption rules, and rewards.
-      </div>
-    </div>
+  <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+    <PageHeader class="mb-6">
+      <NuxtLink to="/product/vouchers/creation" class="btn-primary">
+        <Icon name="mdi:plus" class="text-lg" /> Add a voucher
+      </NuxtLink>
+    </PageHeader>
 
-    <!-- Actions -->
-    <div class="flex justify-between items-center mt-6">
-      <div class="flex items-center gap-2 w-1/3">
-        <input class="w-full h-10 border border-gray-200 rounded-lg shadow-sm px-3 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#10B981]" placeholder="Search Vouchers" />
-      </div>
-      <button class="bg-[#10B981] hover:bg-[#059669] text-white flex items-center gap-2 px-4 py-2 shadow-md rounded-lg text-sm font-medium transition-colors" @click="$router.push('/Product/vouchers/creation')">
-        <Icon name="mdi:plus" class="text-lg" /> Add Voucher
-      </button>
+    <div class="w-full sm:w-80">
+      <input class="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-[15px] placeholder:text-slate-500 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-600/40" aria-label="Search vouchers" placeholder="Search vouchers" />
     </div>
 
     <!-- Table -->
@@ -57,7 +42,7 @@
           </tr>
           <tr v-if="vouchers.length === 0 && !loading">
             <td colspan="5" class="h-32 text-center text-gray-500">
-              No vouchers found. Click "Add Voucher" to create one.
+              No vouchers yet. Press "Add a voucher" to make one.
             </td>
           </tr>
           <tr v-if="loading">

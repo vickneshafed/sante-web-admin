@@ -326,29 +326,21 @@ const exportCsv = async () => {
 </script>
 
 <template>
-  <div class="w-full min-h-screen px-6 pt-6 pb-16">
-    <!-- Title -->
-    <div class="flex flex-wrap items-start justify-between gap-4">
-      <div class="min-w-0">
-        <p class="text-sm font-medium text-slate-500">Logs</p>
-        <h1 class="text-2xl font-bold text-[#011B1F]">{{ text.title }}</h1>
-        <p class="mt-1 max-w-2xl text-sm text-slate-500">{{ text.what }}</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <label class="mr-1 flex cursor-pointer items-center gap-2 text-sm text-slate-600" title="Reload the list every 15 seconds">
-          <Switch :checked="live" @update:checked="live = $event" />
-          Live
-        </label>
-        <Button variant="outline" size="sm" :disabled="loading" @click="refresh">
-          <RefreshCw class="mr-1.5 h-3.5 w-3.5" :class="{ 'animate-spin': loading }" />
-          Refresh
-        </Button>
-        <Button variant="outline" size="sm" :disabled="exporting || !total" @click="exportCsv">
-          <Download class="mr-1.5 h-3.5 w-3.5" />
-          {{ exporting ? 'Exporting…' : 'Export' }}
-        </Button>
-      </div>
-    </div>
+  <div class="min-h-full w-full p-4 pb-16 sm:p-6 lg:p-8">
+    <PageHeader :subtitle="text.what">
+      <label class="mr-1 flex cursor-pointer items-center gap-2 text-sm text-slate-600" title="Reload the list every 15 seconds">
+        <Switch :checked="live" @update:checked="live = $event" />
+        Live
+      </label>
+      <Button variant="outline" size="sm" :disabled="loading" @click="refresh">
+        <RefreshCw class="mr-1.5 h-3.5 w-3.5" :class="{ 'animate-spin': loading }" />
+        Refresh
+      </Button>
+      <Button variant="outline" size="sm" :disabled="exporting || !total" @click="exportCsv">
+        <Download class="mr-1.5 h-3.5 w-3.5" />
+        {{ exporting ? 'Exporting…' : 'Export' }}
+      </Button>
+    </PageHeader>
 
     <!-- The last 24 hours in one sentence -->
     <p v-if="summaryError" role="alert" class="mt-5 text-sm text-red-600">

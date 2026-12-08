@@ -16,7 +16,7 @@ const props = defineProps<{
 
 const route = useRoute()
 // Every page is named here whoever is looking: what they may open is the menu's job.
-const entry = computed(() => sidebarEntryFor(route.path, buildSidebarSections(() => true)))
+const entry = computed(() => sidebarEntryFor(route.path, buildSidebarSections(() => true, true)))
 const trail = computed(() => (entry.value ? [entry.value.item.title, ...(entry.value.sub ? [entry.value.sub.title] : [])] : []))
 const heading = computed(() => props.title ?? trail.value[trail.value.length - 1] ?? '')
 const line = computed(() => props.subtitle ?? (props.title ? '' : (entry.value?.sub ?? entry.value?.item)?.hint ?? ''))

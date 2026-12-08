@@ -27,8 +27,11 @@ export interface SidebarSection {
   items: SidebarItem[]
 }
 
-/** `can` answers whether the person signed in holds a permission. */
-export function buildSidebarSections(can: (permission: string) => boolean): SidebarSection[] {
+/**
+ * `can` answers whether the person signed in holds a permission. With `everything` nothing is left out: that is for
+ * naming a page whoever is looking at it, where what a person may open plays no part.
+ */
+export function buildSidebarSections(can: (permission: string) => boolean, everything = false): SidebarSection[] {
   const sees = (...permissions: string[]) => permissions.some(can)
   const sections: SidebarSection[] = [
     {
@@ -155,15 +158,17 @@ export function buildSidebarSections(can: (permission: string) => boolean): Side
           icon: 'logs',
           enabled: can('activity_log'),
           submenu: [
-            { title: 'POS', path: '/logs/pos', icon: 'pos', hint: 'Messages between Santé and the POS.' },
-            { title: 'Payments', path: '/logs/payments', icon: 'payments', hint: 'Messages from the payment gateway.' },
-            { title: 'App', path: '/logs/app', icon: 'app', hint: 'Problems reported by the mobile app.' },
+            { title: 'POS Log', path: '/logs/pos', icon: 'pos', hint: 'Messages between Santé and the POS.' },
+            { title: 'Payment Log', path: '/logs/payments', icon: 'payments', hint: 'Messages from the payment gateway.' },
+            { title: 'App Log', path: '/logs/app', icon: 'app', hint: 'Problems reported by the mobile app.' },
             { title: 'Admin Activity', path: '/activity-logging', icon: 'activity', hint: 'Who changed what in this admin.' },
           ],
         },
       ],
     },
   ]
+
+  if (everything) return sections
 
   // Only what this person may open, and no heading over an empty group.
   return sections

@@ -232,59 +232,14 @@ const handlePageChange = (page: number) => {
 
 <template>
 <div class="w-full h-full">
-    <div class="bg-white shadow border-t py-4 px-10 mt-2 z-10 relative">
-        <Breadcrumb>
-            <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink>
-                        <NuxtLink to="/">
-                            <p class="text-md">Home</p>
-                        </NuxtLink>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        <p class="text-md text-gray-500">Communication Settings</p>
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        <p class="text-md text-primary font-semibold">Feedback</p>
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-            </BreadcrumbList>
-        </Breadcrumb>
-    </div>
-
-    <div class="py-6 px-12 bg-gray-100 min-h-screen">
-        <div class="bg-white rounded-lg p-4 flex flex-col gap-4">
-            <!-- Header title of page -->
-            <div class="flex items-center justify-between w-full gap-4">
-                <p class="text-lg ml-3">
-                    Feedback
-                </p>
-                <div class="flex items-center gap-2">
-                    <!-- <button v-if="!isDraggable" class="btn-primary flex items-center gap-2" @click="isDraggable = !isDraggable" type="button">
-                        <Icon icon="heroicons:bars-4" class="w-5 h-5" />
-                        Arrange Order
-                    </button>
-                    <button
-                        v-if="isDraggable"
-                        class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-md transition-all duration-200"
-                        @click="isDraggable = !isDraggable"
-                        type="button"
-                    >
-                        Save
-                    </button> -->
-                    <button class="btn-primary flex items-center gap-2" type="button" @click="openFeedbackQuestionDialog()">
-                        <Icon icon="heroicons:plus" class="w-5 h-5" />
-                        Create Feedback
-                    </button>
-                </div>
-            </div>
-
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+        <PageHeader class="mb-6">
+            <button class="btn-primary flex items-center gap-2" type="button" @click="openFeedbackQuestionDialog()">
+                <Icon icon="heroicons:plus" class="w-5 h-5" />
+                Add a question
+            </button>
+        </PageHeader>
+        <div class="app-card flex flex-col gap-4 p-4">
             <div>
                 <div class="border-t border-dashed border-gray-300"></div>
                 <div class="flex items-center gap-2 w-full my-2">

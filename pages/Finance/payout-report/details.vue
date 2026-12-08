@@ -1,14 +1,5 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
-import {
-  Breadcrumb,
-  BreadcrumbEllipsis,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { useToast } from '~/components/ui/toast/use-toast'
 import { h, ref, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -67,46 +58,13 @@ const downloadFromS3 = async (url: string) => {
 <style scoped></style>
 
 <template>
-    <div class="w-full h-full p-6">
-        <Breadcrumb class="mb-6">
-            <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink>
-                        <NuxtLink to="/">
-                            <Icon icon="heroicons:home" class="w-6 h-6 hover:text-[#00A859] transition-colors cursor-pointer" />
-                        </NuxtLink>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        <NuxtLink to="/finance/payout-report" class="flex px-2.5 py-[5px] h-[34px] w-fit rounded-md justify-center items-center gap-2 cursor-pointer hover:bg-gray-100 transition-colors">
-                            <Icon icon="heroicons:document-text" class="w-6 h-6" />
-                            <p class="text-sm">Payout Report</p>
-                        </NuxtLink>
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbPage>
-                        <div class="flex px-2.5 py-[5px] h-[34px] w-fit bg-[#00A859] rounded-md justify-center items-center gap-2">
-                            <p class="text-white text-sm">Payout Report Details</p>
-                        </div>
-                    </BreadcrumbPage>
-                </BreadcrumbItem>
-            </BreadcrumbList>
-        </Breadcrumb>
-        <!-- Header title of page -->
+    <div class="min-h-full w-full p-4 sm:p-6 lg:p-8">
+        <PageHeader class="mb-6" title="Payout details" back="/finance/payout-report" />
          <div>
             <!-- <div class="text-primary p-2">Payout Report Details</div> -->
             <div class="flex flex-row items-center justify-between">
                 <div class="p-4 w-full bg-white rounded-xl border border-[#E5E5E5]">
                     <div class="w-full h-full flex-col p-5"> 
-                        <p class="text-2xl text-[#181D27] leading-loose">
-                            Payout Details
-                        </p>
-
-                        <hr>
                         <div class="w-full h-full flex flex-col mt-4">
                             <div class="my-3">
                                 <p class="mb-1">
