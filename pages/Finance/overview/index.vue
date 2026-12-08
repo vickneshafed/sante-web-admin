@@ -432,8 +432,8 @@ watch(dateType, async () => {
 
         <PageHeader class="mb-6" />
 
-        <div class="flex gap-4 justify-between">
-            <div class="w-1/4">
+        <div class="flex flex-col gap-4 lg:flex-row lg:justify-between">
+            <div class="w-full lg:w-1/4">
                 <Select v-model="outletId">
                     <SelectTrigger>
                         <SelectValue placeholder="All Outlets" />
@@ -448,7 +448,7 @@ watch(dateType, async () => {
             </div>
             
 
-            <div class="w-1/3">
+            <div class="w-full lg:w-1/3">
                 <div class="flex gap-4">
                     <div class="w-1/3">
                         <Select v-model="dateType" >
@@ -473,8 +473,8 @@ watch(dateType, async () => {
             </div>
         </div>
 
-        <div class="flex flex-row gap-4">
-            <div class="border rounded-lg mt-4 w-1/2">
+        <div class="flex flex-col lg:flex-row lg:gap-4">
+            <div class="border rounded-lg mt-4 w-full min-w-0 lg:w-1/2">
                 <div class="flex flex-col">
                     <div class="p-4">
                         Sales By Payment Method
@@ -504,7 +504,7 @@ watch(dateType, async () => {
                 </div>
             </div>
 
-            <div class="border rounded-lg mt-4 w-1/2">
+            <div class="border rounded-lg mt-4 w-full min-w-0 lg:w-1/2">
                 <div class="flex flex-col">
                     <div class="p-4">
                         Sales By Modifier
@@ -534,8 +534,8 @@ watch(dateType, async () => {
 
         </div>
 
-        <div class="flex flex-row gap-4">
-            <div class="border rounded-lg mt-4 w-1/2">
+        <div class="flex flex-col lg:flex-row lg:gap-4">
+            <div class="border rounded-lg mt-4 w-full min-w-0 lg:w-1/2">
                 <div class="flex flex-col">
                     <div class="p-4 cursor-pointer" @click="openProductSoldByPaymentMethodDialog">
                         <Tooltip text="Click to view details" position="top">
@@ -566,7 +566,7 @@ watch(dateType, async () => {
                 </div>
             </div>
 
-            <div class="border rounded-lg mt-4 w-1/2">
+            <div class="border rounded-lg mt-4 w-full min-w-0 lg:w-1/2">
                 <div class="flex flex-col">
                     <div class="p-4">
                         Sales By Product (Grab)
@@ -594,7 +594,7 @@ watch(dateType, async () => {
                 </div>
             </div>
 
-            <div class="border rounded-lg mt-4 w-1/2">
+            <div class="border rounded-lg mt-4 w-full min-w-0 lg:w-1/2">
                 <div class="flex flex-col">
                     <div class="p-4">
                         Sales By Product (Shopee)

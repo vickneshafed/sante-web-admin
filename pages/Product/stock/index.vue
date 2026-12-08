@@ -386,8 +386,8 @@ const exportStockReportToExcel = () => {
             </div>
         </div>
 
-        <div class="flex gap-4 justify-between">
-            <div class="w-1/4">
+        <div class="flex flex-col gap-4 lg:flex-row lg:justify-between">
+            <div class="w-full lg:w-1/4">
                 <Select v-model="filter.outlet_id">
                     <SelectTrigger>
                         <SelectValue placeholder="All Outlets" />
@@ -401,8 +401,8 @@ const exportStockReportToExcel = () => {
                 </Select>
             </div>
             
-            <div class="w-1/3">
-                <div class="flex gap-4">
+            <div class="w-full lg:w-1/3">
+                <div class="flex flex-wrap gap-4 lg:flex-nowrap">
                     <div class="w-1/4">
                         <Button variant="outline" class="text-sm font-semibold" @click="handleViewAll()">
                             Clear Filter

@@ -211,7 +211,7 @@ const sortData = (data: Menu[]) => {
         <!-- Table Toolbar -->
         <div class="flex flex-col lg:flex-row items-start lg:items-center gap-4 py-4">
             <!-- Search Input -->
-            <div class="relative w-96" v-if="searchKey">
+            <div class="relative w-full sm:w-96" v-if="searchKey">
                 <span class="absolute inset-y-0 left-3 flex items-center">
                     <Icon icon="heroicons:magnifying-glass" class="h-5 w-5 text-gray-500" />
                 </span>
@@ -344,14 +344,14 @@ const sortData = (data: Menu[]) => {
         </div> -->
 
         <!-- Pagination -->
-        <div v-if="data.length" class="flex items-center justify-between px-2">
+        <div v-if="data.length" class="flex flex-wrap items-center justify-between gap-y-2 px-2">
             <div v-if="enableSelection" class="flex-1 text-sm text-muted-foreground">
                 {{ table.getFilteredSelectedRowModel().rows.length }} of {{ table.getFilteredRowModel().rows.length }}
                 row(s) selected.
             </div>
             <div v-else class="flex-1 text-sm text-muted-foreground">
             </div>
-            <div class="flex items-center space-x-6 lg:space-x-8">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 lg:gap-x-8">
                 <div class="flex items-center space-x-2">
                     <p class="text-sm font-medium">Rows per page</p>
                     <Select :model-value="String(table.getState().pagination.pageSize)"

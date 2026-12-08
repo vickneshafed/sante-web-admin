@@ -52,6 +52,7 @@
     <!-- Promo list -->
     <div class="mt-8 max-w-5xl">
       <h2 class="font-semibold text-[#011B1F] mb-3">Promos</h2>
+      <div class="relative overflow-x-auto">
       <table class="w-full text-sm border border-gray-100 rounded-lg overflow-hidden">
         <thead class="bg-gray-50 border-b border-gray-100">
           <tr>
@@ -83,6 +84,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 </template>

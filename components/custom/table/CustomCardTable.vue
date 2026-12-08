@@ -286,7 +286,7 @@ const handleViewModifierDetails = (id: string) => {
         <!-- Table Toolbar -->
         <div class="flex flex-col lg:flex-row items-start lg:items-center gap-4 py-4">
             <!-- Search Input -->
-            <div class="relative w-96">
+            <div class="relative w-full sm:w-96">
                 <span class="absolute inset-y-0 left-3 flex items-center">
                     <Icon icon="heroicons:magnifying-glass" class="h-5 w-5 text-gray-500" />
                 </span>

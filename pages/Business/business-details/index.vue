@@ -730,7 +730,7 @@ watch(searchOutlet, (newVal: string) => {
                 <div class="mt-4" v-if="activeTab === 'User Listing'">
                         
                     <div class="flex flex-row justify-between items-center mb-4">
-                        <div class="relative w-96 mt-4">
+                        <div class="relative w-full sm:w-96 mt-4">
                             <span class="absolute inset-y-0 left-3 flex items-center">
                                 <Icon icon="heroicons:magnifying-glass" class="h-5 w-5 text-gray-500" />
                             </span>
@@ -763,7 +763,7 @@ watch(searchOutlet, (newVal: string) => {
                 <!-- Outlet Listing -->
                 <div class="mt-4" v-if="activeTab === 'Outlet Listing'">
                     <div class="flex flex-row justify-between items-center mb-4">
-                        <div class="relative w-96 mt-4">
+                        <div class="relative w-full sm:w-96 mt-4">
                             <span class="absolute inset-y-0 left-3 flex items-center">
                                 <Icon icon="heroicons:magnifying-glass" class="h-5 w-5 text-gray-500" />
                             </span>

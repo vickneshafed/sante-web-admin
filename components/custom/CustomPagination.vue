@@ -1,7 +1,7 @@
 <template>
   <!-- Pagination -->
-    <div class="flex items-center justify-between px-2 mt-8">
-        <div class="flex items-center space-x-6 lg:space-x-8">
+    <div class="flex flex-wrap items-center justify-between gap-y-2 px-2 mt-8">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 lg:gap-x-8">
             <div class="flex items-center space-x-2">
                 <p class="text-sm font-medium">Items per page</p>
                 <Select :model-value="String(props.pageSize)"
