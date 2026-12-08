@@ -9,7 +9,9 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { ref, watch } from 'vue'
-import { QuillEditor } from '@vueup/vue-quill'
+// Quill needs the browser's document, so it is fetched when the editor is first drawn. Imported at the top it ran on
+// the server too, where it crashed and sent anyone who opened or refreshed the Business page to the sign-in page.
+const QuillEditor = defineAsyncComponent(() => import('@vueup/vue-quill').then((m) => m.QuillEditor))
 import { useToast } from '@/components/ui/toast/use-toast'
 const { toast } = useToast()
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
