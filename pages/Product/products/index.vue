@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core'
 import { ChevronsUpDown, Ellipsis, Eye, EyeOff, ImageOff, LoaderCircle, Pencil, Plus, RefreshCw, Search, ShoppingBag, Trash2, TriangleAlert } from 'lucide-vue-next'
-import PageHeader from '~/components/custom/shell/PageHeader.vue'
 import CustomPagination from '~/components/custom/CustomPagination.vue'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -177,7 +176,7 @@ const barButton = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-w
 
 <template>
   <div class="app-page">
-    <PageHeader title="Products" subtitle="Everything on the menu. Use the switch to show or hide an item in the app.">
+    <PageHeader subtitle="Everything on the menu. Use the switch to show or hide an item in the app.">
       <button
         v-if="isBusinessAdmin() && checkPermission('create_product')"
         type="button"

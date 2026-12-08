@@ -21,7 +21,7 @@ const trail = computed(() => (entry.value ? [entry.value.item.title, ...(entry.v
 const heading = computed(() => props.title ?? trail.value[trail.value.length - 1] ?? '')
 const line = computed(() => props.subtitle ?? (props.title ? '' : (entry.value?.sub ?? entry.value?.item)?.hint ?? ''))
 // A page with its own title sits one step under its menu entry.
-const last = computed(() => props.leaf ?? (props.title && trail.value.length ? props.title : ''))
+const last = computed(() => props.leaf ?? (props.title && props.title !== trail.value[trail.value.length - 1] ? props.title : ''))
 </script>
 
 <template>

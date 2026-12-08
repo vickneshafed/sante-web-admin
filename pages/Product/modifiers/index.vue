@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Pencil, Plus, Search, SlidersHorizontal, TriangleAlert } from 'lucide-vue-next'
-import PageHeader from '~/components/custom/shell/PageHeader.vue'
 import { useMenu } from '@/composables/useMenu'
 import { useModifierStore } from '@/stores/ModifierStore'
 import type { ModifierGroup } from '@/types/menu'
@@ -56,7 +55,7 @@ const pill = 'inline-flex items-center rounded-full border border-slate-200 bg-w
 
 <template>
   <div class="app-page">
-    <PageHeader title="Choices & Add-ons" subtitle="What a customer picks with an item: a size, a side, a drink or extras. Each row is one group of choices (a modifier group).">
+    <PageHeader subtitle="What a customer picks with an item: a size, a side, a drink or extras. Each row is one group of choices (a modifier group).">
       <NuxtLink v-if="canEdit" to="/product/products/modifier-creation" class="btn-primary">
         <Plus class="h-4 w-4" aria-hidden="true" />
         Add a group

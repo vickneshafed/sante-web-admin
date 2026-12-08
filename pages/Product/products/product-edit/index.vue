@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onBeforeRouteLeave } from 'vue-router'
 import { Check, ChevronDown, ChevronsUpDown, Eye, EyeOff, ImageOff, Info, LoaderCircle, Plus, Trash2, TriangleAlert, Upload, X } from 'lucide-vue-next'
-import PageHeader from '~/components/custom/shell/PageHeader.vue'
 import ProductModifierDialog from './modifier-dialog.vue'
 import IngredientDialog from './ingredients-dialog.vue'
 import { Switch } from '@/components/ui/switch'
@@ -393,7 +392,7 @@ const subTitle = 'text-sm font-semibold text-slate-900'
   <div class="min-h-full w-full">
     <!-- Stays in view while the page scrolls: where you are, and Save. -->
     <div class="sticky top-14 z-20 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 lg:top-16 lg:px-8">
-      <PageHeader :title="title" :leaf="title" :back="LIST" :subtitle="subtitle">
+      <PageHeader :title="title" :back="LIST" :subtitle="subtitle">
         <NuxtLink :to="LIST" class="btn-outline">
           <X class="h-4 w-4" aria-hidden="true" />
           Close
