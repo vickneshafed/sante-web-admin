@@ -308,6 +308,7 @@ async function updateAnnouncementFunction() {
               <option value="slide">Home Screen Slide</option>
               <option value="promotion">Promotions Page Event</option>
               <option value="popup">App Launch Pop-up</option>
+              <option value="tracking">Tracking Order Slide</option>
             </select>
           </div>
           <p v-if="form.type === 'popup'" class="text-xs text-gray-500">
@@ -365,7 +366,7 @@ async function updateAnnouncementFunction() {
           />
         </div>
 
-        <div v-if="form.type === 'slide'" class="grid gap-2">
+        <div v-if="form.type === 'slide' || form.type === 'tracking'" class="grid gap-2">
           <Label>Overlay image (optional)</Label>
           <p class="text-xs text-gray-500">
             A small picture shown over the top-left corner of the slide in the app. Use a PNG with a transparent
