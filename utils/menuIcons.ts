@@ -9,6 +9,7 @@ import {
   CircleArrowUp,
   Clipboard,
   Clock,
+  Contact,
   CreditCard,
   FileChartColumn,
   FileText,
@@ -29,8 +30,10 @@ import {
   Store,
   Tag,
   Ticket,
+  TicketCheck,
   Truck,
   Users,
+  UsersRound,
   UtensilsCrossed,
 } from 'lucide-vue-next'
 
@@ -60,6 +63,9 @@ export const menuIcons: Record<string, Component> = {
   orderMethod: Truck,
   feedback: Star,
   appUpdate: CircleArrowUp,
+  crm: Contact,
+  customers: UsersRound,
+  customerVouchers: TicketCheck,
   staff: Users,
   users: Users,
   roles: KeyRound,
