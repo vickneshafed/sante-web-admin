@@ -242,7 +242,7 @@ async function updateAnnouncementFunction() {
 
 <template>
   <Dialog :open="isOpen" @update:open="handleCancel">
-    <DialogContent class="sm:max-w-[800px]">
+    <DialogContent class="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
       <DialogHeader>
         <DialogTitle>
           {{ mode === 'create' ? 'Create Announcement' : 'Edit Announcement' }}
@@ -372,6 +372,7 @@ async function updateAnnouncementFunction() {
             background. Leave it empty for none.
           </p>
           <FileInput
+            class="w-full"
             :label="'Upload overlay'"
             keyId="overlayFileInput"
             :maxFiles="1"
