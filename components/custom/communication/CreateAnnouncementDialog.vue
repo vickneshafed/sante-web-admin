@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Trash2 } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import FileInput from '~/components/custom/fileinput/fileinput.vue'
 import { useCommunication } from '~/composables/useCommunication'
@@ -51,6 +52,8 @@ const form = ref<any>({
 })
 
 const imageFiles = ref<File[]>([])
+const overlayFiles = ref<File[]>([])
+const overlayRemoved = ref(false)
 const errorMessages = ref({
   title: '',
   description: '',
@@ -64,6 +67,8 @@ watch(
   () => props.isOpen,
   (open) => {
     if (open) {
+      overlayFiles.value = []
+      overlayRemoved.value = false
             errorMessages.value = {
         title: '',
         description: '',
@@ -149,6 +154,7 @@ const createAnnouncementFunction = async () => {
       end_date: form.value.end_date || '',
       type: form.value.type || 'slide',
       file: imageFiles.value[0],
+      overlay: overlayFiles.value[0],
       title: form.value.title,
       description: form.value.description,
       send_push: !!form.value.send_push,
@@ -172,6 +178,17 @@ const createAnnouncementFunction = async () => {
   }
 }
 
+const onOverlayPicked = (files: File[]) => {
+  overlayFiles.value = files
+  if (files.length > 0) overlayRemoved.value = false
+}
+
+const removeOverlay = () => {
+  overlayFiles.value = []
+  overlayRemoved.value = true
+  form.value.overlay_image_url = ''
+}
+
 const handleCancel = () => {
   emit('cancel')
   emit('update:isOpen', false)
@@ -193,6 +210,12 @@ async function updateAnnouncementFunction() {
 
     if (imageFiles.value.length > 0) {
       payload.file = imageFiles.value[0]
+    }
+
+    if (overlayFiles.value.length > 0) {
+      payload.overlay = overlayFiles.value[0]
+    } else if (overlayRemoved.value) {
+      payload.remove_overlay = true
     }
 
     await updateAnnouncement(payload)
@@ -340,6 +363,40 @@ async function updateAnnouncementFunction() {
               :previewUrls="form.image_url"
               @selected-files="(files) => imageFiles = files"
           />
+        </div>
+
+        <div v-if="form.type === 'slide'" class="grid gap-2">
+          <Label>Overlay image (optional)</Label>
+          <p class="text-xs text-gray-500">
+            A small picture shown over the top-left corner of the slide in the app. Use a PNG with a transparent
+            background. Leave it empty for none.
+          </p>
+          <FileInput
+            :label="'Upload overlay'"
+            keyId="overlayFileInput"
+            :maxFiles="1"
+            :maxSize="1024 * 1024 * 3"
+            :multiple="false"
+            :accept="'image/*'"
+            :isSubmitButton="false"
+            :previewUrls="overlayRemoved ? '' : (form.overlay_image_url || '')"
+            @selected-files="onOverlayPicked"
+          />
+          <div class="flex flex-wrap items-center gap-3">
+            <Button
+              v-if="form.overlay_image_url && !overlayRemoved && overlayFiles.length === 0"
+              type="button"
+              variant="outline"
+              class="h-11"
+              @click="removeOverlay"
+            >
+              <Trash2 class="w-4 h-4 mr-2" />
+              Remove overlay
+            </Button>
+            <span v-if="overlayRemoved" class="text-sm text-gray-600">
+              The overlay will be removed when you save.
+            </span>
+          </div>
         </div>
       </div>
 

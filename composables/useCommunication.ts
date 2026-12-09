@@ -159,7 +159,8 @@ export const useCommunication = () => {
 
             return announcement_list.map(a => ({
                 ...a,
-                image_url: rewriteImageUrl(a.image_url)
+                image_url: rewriteImageUrl(a.image_url),
+                overlay_image_url: rewriteImageUrl(a.overlay_image_url)
             }))
         } catch (error) {
             throw error
@@ -169,6 +170,7 @@ export const useCommunication = () => {
     const createAnnouncement = async (body: {
         business_id: string,
         file: File
+        overlay?: File,
         is_active: boolean,
         start_date: string,
         end_date: string,
@@ -189,6 +191,8 @@ export const useCommunication = () => {
             formData.append('description', body.description)
             formData.append('send_push', body.send_push ? 'true' : 'false')
 
+            if (body.overlay) formData.append('overlay', body.overlay)
+
             const res = await $fetch(`/api/admin/business/announcement/create`, {
                 baseURL: baseUrl,
                 headers: {
@@ -206,6 +210,8 @@ export const useCommunication = () => {
     const updateAnnouncement = async (body: {
         announcement_id: string,
         file?: File,
+        overlay?: File,
+        remove_overlay?: boolean,
         is_active: boolean,
         start_date: string,
         end_date: string,
@@ -227,6 +233,12 @@ export const useCommunication = () => {
             formData.append('title', body.title)
             formData.append('description', body.description)
             formData.append('send_push', body.send_push ? 'true' : 'false')
+
+            if (body.overlay) {
+                formData.append('overlay', body.overlay)
+            } else if (body.remove_overlay) {
+                formData.append('remove_overlay', 'true')
+            }
 
             const res = await $fetch(`/api/admin/business/announcement/update`, {
                 baseURL: baseUrl,

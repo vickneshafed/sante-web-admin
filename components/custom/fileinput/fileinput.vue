@@ -72,6 +72,12 @@ const { handleSubmit, setFieldValue } = useForm({
 const files = ref<File[]>([])
 const isDragging = ref(false)
 
+// Replacing the array makes the watch above emit the new list. splice() changes the array in place, which the watch
+// does not see, so a removed file used to stay in the parent's upload.
+const removeFile = (index: number) => {
+  files.value = files.value.filter((_, i) => i !== index)
+}
+
 watch(files, (newFiles) => {
   emit('selected-files', newFiles)
 })
@@ -246,7 +252,7 @@ const onSubmit = handleSubmit((values) => {
                 <button
                   type="button"
                   class="text-red-500 hover:text-red-700"
-                  @click="files.splice(i, 1)"
+                  @click="removeFile(i)"
                 >
                   ×
                 </button>
