@@ -7,6 +7,9 @@ import WalletTable from '@/components/custom/crm/WalletTable.vue'
 import CustomerOrders from '@/components/custom/crm/CustomerOrders.vue'
 import type { CustomerDetail } from '@/types/crm'
 
+const config = useRuntimeConfig()
+useSeoMeta({ title: `${config.public.appName} | CRM - Customer` })
+
 const route = useRoute()
 const { getCustomer } = useCrm()
 

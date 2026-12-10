@@ -1,6 +1,9 @@
 <script setup lang="ts">
 // Every voucher a customer holds, across all customers: who has what, and whether they used it.
 import WalletTable from '@/components/custom/crm/WalletTable.vue'
+
+const config = useRuntimeConfig()
+useSeoMeta({ title: `${config.public.appName} | CRM - Customer Vouchers` })
 </script>
 
 <template>

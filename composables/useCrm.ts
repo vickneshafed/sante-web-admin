@@ -1,4 +1,4 @@
-import type { CustomerDetail, CustomerOrderPage, CustomerPage, CustomerQuery, CustomerSummary, WalletPage, WalletQuery } from '@/types/crm'
+import type { CustomerDetail, CustomerOrderPage, CustomerPage, CustomerQuery, CustomerSummary, TransactionPage, TransactionQuery, WalletPage, WalletQuery } from '@/types/crm'
 
 /** The calls of the CRM screens. They only read. Errors are thrown: the screen shows them with a "Try again". */
 export const useCrm = () => {
@@ -16,6 +16,7 @@ export const useCrm = () => {
   const listCustomerOrders = (id: string, page: number, pageSize: number) =>
     get<CustomerOrderPage>(`/api/admin/crm/customer/${encodeURIComponent(id)}/orders`, { page, page_size: pageSize })
   const listWallet = (query: WalletQuery) => post<WalletPage>('/api/admin/crm/vouchers/list', query)
+  const listTransactions = (query: TransactionQuery) => post<TransactionPage>('/api/admin/crm/transactions/list', query)
 
-  return { listCustomers, getCustomerSummary, getCustomer, listCustomerOrders, listWallet }
+  return { listCustomers, getCustomerSummary, getCustomer, listCustomerOrders, listWallet, listTransactions }
 }

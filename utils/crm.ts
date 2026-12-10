@@ -1,5 +1,6 @@
 // Words and numbers the CRM screens share, so a customer reads the same in the list, on their page and in the wallet.
-import type { CustomerRow, WalletStatus } from '~/types/crm'
+import { PaymentMethodOptions } from '~/constants/payment'
+import type { CustomerRow, TransactionItem, WalletStatus } from '~/types/crm'
 
 export const crmName = (c: { first_name: string; last_name: string }) => `${c.first_name} ${c.last_name}`.trim() || 'No name'
 
@@ -37,6 +38,9 @@ export const crmWords = (text: string) => {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : ''
 }
 
+/** "fpx" reads "FPX" and "credit_card" "Credit Card", the names the rest of the admin uses. Anything else reads as words. */
+export const crmPayment = (method: string) => PaymentMethodOptions.find((o) => o.id === method)?.name ?? crmWords(method)
+
 /** What went wrong, in words someone can act on. */
 export const crmError = (e: unknown) => {
   const err = e as { data?: { code?: string; message?: string }; message?: string }
@@ -72,4 +76,11 @@ export const crmOrder = (o: { order_status: string; payment_status: string }) =>
   if (o.payment_status === 'failed') return { label: 'Payment failed', cls: PILL.bad }
   if (o.payment_status !== 'completed') return { label: 'Not paid', cls: PILL.wait }
   return { label: crmWords(o.order_status) || 'Paid', cls: PILL.good }
+}
+
+/** What was bought, in a line: "2 × Choco Luxe, Cinnamon Rush", and how many more when it is a long order. */
+export const crmItems = (items: TransactionItem[], show = 2) => {
+  const line = (i: TransactionItem) => (i.quantity > 1 ? `${i.quantity} × ${i.name}` : i.name)
+  const more = items.length - show
+  return items.slice(0, show).map(line).join(', ') + (more > 0 ? ` and ${more} more` : '')
 }

@@ -119,3 +119,62 @@ export interface CustomerOrderPage {
   meta: Meta
   data: CustomerOrder[]
 }
+
+/** The quick lists above the transactions table. '' is every transaction. */
+export type TransactionList = '' | 'paid' | 'unpaid' | 'failed' | 'refunded' | 'cancelled'
+
+export interface TransactionQuery {
+  list?: TransactionList
+  search?: string
+  /** Days such as 2026-12-31, by Malaysia's calendar, both included. */
+  from?: string
+  to?: string
+  page: number
+  page_size: number
+}
+
+/** One product of an order, and how many. */
+export interface TransactionItem {
+  name: string
+  quantity: number
+}
+
+/** One order, with who placed it. A deleted account has no name, email or phone number left. */
+export interface TransactionRow {
+  id: string
+  order_number: string
+  receipt_number: string
+  order_date: string | null
+  outlet_name: string
+  order_type: string
+  order_status: string
+  payment_status: string
+  state: Exclude<TransactionList, ''>
+  payment_method: string
+  total: number
+  voucher_discount: number
+  customer_id: string
+  customer_deleted: boolean
+  customer_name: string
+  customer_email: string
+  customer_phone: string
+  email_verified: boolean
+  items: TransactionItem[]
+}
+
+/** How many transactions stand where, before the list filter, and what the paid ones came to. */
+export interface TransactionCounts {
+  total: number
+  paid: number
+  unpaid: number
+  failed: number
+  refunded: number
+  cancelled: number
+  paid_amount: number
+}
+
+export interface TransactionPage {
+  meta: Meta
+  data: TransactionRow[]
+  counts: TransactionCounts
+}

@@ -7,6 +7,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import CustomPagination from '@/components/custom/CustomPagination.vue'
 import type { CustomerList, CustomerRow, CustomerSort, CustomerSummary } from '@/types/crm'
 
+const config = useRuntimeConfig()
+useSeoMeta({ title: `${config.public.appName} | CRM - Customers` })
+
 const LISTS: { key: CustomerList; label: string; hint: string }[] = [
   { key: '', label: 'Everyone', hint: 'Every customer who signed up in the app' },
   { key: 'verified', label: 'Verified', hint: 'Confirmed their email address' },

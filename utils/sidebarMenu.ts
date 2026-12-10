@@ -137,6 +137,7 @@ export function buildSidebarSections(can: (permission: string) => boolean, every
           submenu: [
             { title: 'Customers', path: '/crm/customers', icon: 'customers', hint: 'Everyone who signed up in the app, and whether their email is verified.' },
             { title: 'Customer Vouchers', path: '/crm/vouchers', icon: 'customerVouchers', hint: 'Every voucher a customer holds: unused, used or expired.' },
+            { title: 'Customer Transactions', path: '/crm/transactions', icon: 'customerTransactions', hint: 'Every order the app\'s customers placed, paid or not, and who placed it.' },
           ],
         },
         {

@@ -74,7 +74,7 @@ onBeforeUnmount(() => request++)
           <tr v-for="o in orders" :key="o.id" class="border-b border-slate-100 align-top last:border-0 hover:bg-slate-50">
             <td class="px-4 py-3">
               <span class="font-medium text-slate-900">{{ o.order_number || '—' }}</span>
-              <span class="block text-xs text-slate-500">{{ [crmWords(o.order_type), crmWords(o.payment_method)].filter(Boolean).join(' · ') }}</span>
+              <span class="block text-xs text-slate-500">{{ [crmWords(o.order_type), crmPayment(o.payment_method)].filter(Boolean).join(' · ') }}</span>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ crmDateTime(o.order_date) || '—' }}</td>
             <td class="max-w-[220px] truncate px-4 py-3 text-slate-600" :title="o.outlet_name">{{ o.outlet_name || '—' }}</td>
