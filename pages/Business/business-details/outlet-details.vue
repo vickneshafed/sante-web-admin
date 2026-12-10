@@ -4,6 +4,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Icon } from '@iconify/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ref } from 'vue'
+import { sameConfirmation } from '~/utils/confirmation'
 import { useToast } from '@/components/ui/toast/use-toast'
 import type { Business } from '@/types/business'
 import type { User } from '@/types/user'
@@ -337,7 +338,7 @@ const handleEditOutletButton = async () => {
 
 const handleDeleteOutletDialog = async (data: any) => {
     const confirmation = data as string
-    if(confirmation != deleteOutletDialogData.value.confirmation){
+    if(!sameConfirmation(confirmation, deleteOutletDialogData.value.confirmation)){
         toast({
             title: 'Error',
             description: 'Invalid confirmation',
