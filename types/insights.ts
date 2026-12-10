@@ -129,3 +129,105 @@ export interface RankedRow {
   /** Under the name, such as "46% of net sales · was 38%". */
   detail?: string
 }
+
+// ------------------------------------------------------------------------------------------------- Menu Intelligence
+// What POST /api/admin/insights/menu returns.
+
+export interface MenuQuery extends CommandCenterQuery {
+  category_id?: string
+}
+
+/** star, plowhorse, puzzle, dog: a place in the matrix. not_costed: sold, cost not known. not_sold: none sold. */
+export type DishClass = 'star' | 'plowhorse' | 'puzzle' | 'dog' | 'not_costed' | 'not_sold'
+
+/** A product sold in these days or the days before, or on a menu now. */
+export interface Dish {
+  product_id: string
+  name: string
+  image_url: string
+  /** The menu's categories it is in, in the menu's order. */
+  categories: string[]
+  category_ids: string[]
+  /** Whether an outlet in view has it on its menu now. */
+  on_menu: boolean
+  quantity: number
+  /** Its lines' totals: add-ons chosen with it in, order discounts not taken off. */
+  sales: number
+  previous_quantity: number
+  previous_sales: number
+  /** 0 to 1: its share of the dishes sold, by count. */
+  mix: number
+  /** 0 to 1: its share of their sales. */
+  share: number
+  average_price: number | null
+  /** Its recipe's ingredients at today's prices; null when the recipe or a price is missing. */
+  unit_cost: number | null
+  gross_profit: number | null
+  unit_margin: number | null
+  margin_percent: number | null
+  class: DishClass
+}
+
+export interface MenuTotals {
+  /** How many different dishes sold. */
+  dishes: number
+  quantity: number
+  sales: number
+  costed_sales: number
+  food_cost: number
+  gross_profit: number
+  /** 0 to 1: the share of sales whose cost is known. */
+  cost_known_share: number
+  margin_percent: number | null
+}
+
+/** A category's dishes; a dish in two categories counts in both. id is '' for the dishes in none. */
+export interface MenuCategorySales {
+  id: string
+  name: string
+  dishes: number
+  quantity: number
+  sales: number
+  previous_sales: number
+  share: number
+  cost_known_share: number
+  gross_profit: number
+  margin_percent: number | null
+}
+
+export interface MenuSuggestion {
+  kind: 'below_cost' | 'not_costed' | 'falling' | 'plowhorse' | 'puzzle' | 'dog' | 'not_sold' | 'star'
+  level: 'critical' | 'warning' | 'info' | 'good'
+  title: string
+  /** What the figures show. */
+  fact: string
+  /** What menu engineering suggests doing: a suggestion, not a measure. */
+  advice: string
+  product_ids: string[]
+}
+
+export interface MenuIntelligence {
+  from: string
+  to: string
+  previous_from: string
+  previous_to: string
+  days: number
+  outlet_id: string
+  category_id: string
+  outlets: InsightOutlet[]
+  categories: { id: string; name: string }[]
+  current: MenuTotals
+  previous: MenuTotals
+  /** The picked category's, best selling first. */
+  dishes: Dish[]
+  /** Every category, whichever is picked. */
+  category_sales: MenuCategorySales[]
+  matrix: {
+    /** How many a dish must sell to be popular. */
+    popular_at: number
+    /** What a dish must earn to be profitable: the average over the costed dishes sold. */
+    profitable_at: number | null
+  }
+  suggestions: MenuSuggestion[]
+  checked_at: string
+}

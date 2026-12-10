@@ -1,6 +1,6 @@
-import type { CommandCenter, CommandCenterQuery } from '@/types/insights'
+import type { CommandCenter, CommandCenterQuery, MenuIntelligence, MenuQuery } from '@/types/insights'
 
-/** The Command Center's one call. It only reads. Errors are thrown: the page shows them with a "Try again". */
+/** The insights pages' calls. They only read. Errors are thrown: the page shows them with a "Try again". */
 export const useInsights = () => {
   const baseURL = useRuntimeConfig().public.apiUrl
   const { token } = useAuth()
@@ -13,5 +13,13 @@ export const useInsights = () => {
       headers: { Authorization: `${token.value}` },
     })
 
-  return { getCommandCenter }
+  const getMenuIntelligence = (query: MenuQuery) =>
+    $fetch<MenuIntelligence>('/api/admin/insights/menu', {
+      baseURL,
+      method: 'POST',
+      body: query,
+      headers: { Authorization: `${token.value}` },
+    })
+
+  return { getCommandCenter, getMenuIntelligence }
 }

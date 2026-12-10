@@ -39,6 +39,18 @@ export function buildSidebarSections(can: (permission: string) => boolean, every
       items: [{ title: 'Home', path: '/dashboard', icon: 'dashboard' }],
     },
     {
+      title: 'Insights',
+      items: [
+        {
+          title: 'Menu Intelligence',
+          path: '/insights/menu',
+          icon: 'menuIntelligence',
+          hint: 'Which dishes sell, which earn, and what to do about the rest.',
+          enabled: can('read_finance_overview'),
+        },
+      ],
+    },
+    {
       title: 'Store',
       items: [
         {

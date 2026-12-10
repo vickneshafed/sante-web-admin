@@ -1,6 +1,6 @@
 // What the Command Center on the Home page needs besides the call: days by Malaysia's calendar, the quick ranges,
 // figures written out, the change from the days before, the little trend lines, and the export.
-import type { CommandCenter, InsightOrderState } from '@/types/insights'
+import type { CommandCenter, DishClass, InsightOrderState, MenuIntelligence } from '@/types/insights'
 import { crmMoney } from '@/utils/crm'
 
 // ------------------------------------------------------------------------------------------------------------- days
@@ -147,6 +147,20 @@ export const ORDER_STATE: Record<InsightOrderState, { label: string; cls: string
   cancelled: { label: 'Cancelled', cls: 'bg-slate-100 text-slate-700 ring-slate-200' },
 }
 
+/**
+ * The places in the menu engineering matrix, and the dishes that have none. Each place has its own colour, checked for
+ * colour blindness together with the others (the dataviz validator, all pairs); a dish's corner of the matrix says the
+ * same thing, so the colour is never all there is.
+ */
+export const DISH_CLASS: Record<DishClass, { label: string; plural: string; hint: string; color: string; badge: string }> = {
+  star: { label: 'Star', plural: 'Stars', hint: 'Popular, and earns at least the average.', color: '#00A859', badge: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
+  plowhorse: { label: 'Plowhorse', plural: 'Plowhorses', hint: 'Popular, but earns below the average.', color: '#257de0', badge: 'bg-blue-50 text-blue-800 ring-blue-200' },
+  puzzle: { label: 'Puzzle', plural: 'Puzzles', hint: 'Earns at least the average, but sells little.', color: '#f2a600', badge: 'bg-amber-50 text-amber-900 ring-amber-200' },
+  dog: { label: 'Dog', plural: 'Dogs', hint: 'Sells little, and earns below the average.', color: '#ee7fac', badge: 'bg-pink-50 text-pink-800 ring-pink-200' },
+  not_costed: { label: 'No cost', plural: 'No cost known', hint: 'Sold, but its ingredients or their prices are not set.', color: '#94a3b8', badge: 'bg-slate-100 text-slate-700 ring-slate-200' },
+  not_sold: { label: 'Not sold', plural: 'Not sold', hint: 'None sold in these days.', color: '#cbd5e1', badge: 'bg-white text-slate-600 ring-slate-300' },
+}
+
 // ---------------------------------------------------------------------------------------------------- trend lines
 
 /** A line through the values, drawn in a box `width` by `height`. A missing value (null) breaks the line. */
@@ -240,6 +254,48 @@ export const commandCenterCsv = (c: CommandCenter, outletName: string) => {
   c.top_items.forEach((it) => rows.push([it.name, it.quantity, fixed(it.sales), fixed(it.share * 100)]))
   return rows.map((r) => r.map(cell).join(',')).join('\r\n')
 }
+
+/** Every figure of the Menu Intelligence page, as a CSV file: totals, each dish, each category, the suggestions. */
+export const menuCsv = (m: MenuIntelligence, outletName: string, categoryName: string) => {
+  const rows: unknown[][] = [
+    ['Santé Menu Intelligence'],
+    ['Days', `${m.from} to ${m.to}`],
+    ['Compared with', `${m.previous_from} to ${m.previous_to}`],
+    ['Outlet', outletName],
+    ['Category', categoryName],
+    ['Worked out at', m.checked_at],
+    ['Sales are each dish\'s lines: add-ons chosen with it in, order discounts not taken off. Costs are its recipe at today\'s ingredient prices.'],
+    [],
+    ['Figure', 'These days', 'The days before'],
+    ['Dish sales (RM)', fixed(m.current.sales), fixed(m.previous.sales)],
+    ['Dishes sold', m.current.quantity, m.previous.quantity],
+    ['Different dishes sold', m.current.dishes, m.previous.dishes],
+    ['Sales of dishes with a known cost (RM)', fixed(m.current.costed_sales), fixed(m.previous.costed_sales)],
+    ['Their ingredients (RM)', fixed(m.current.food_cost), fixed(m.previous.food_cost)],
+    ['Their gross profit (RM)', fixed(m.current.gross_profit), fixed(m.previous.gross_profit)],
+    ['Their margin (%)', fixed(m.current.margin_percent), fixed(m.previous.margin_percent)],
+    ['Share of dish sales with a known cost (%)', fixed(m.current.cost_known_share * 100), fixed(m.previous.cost_known_share * 100)],
+    ['Popular from (sold)', fixed(m.matrix.popular_at)],
+    ['Average earned by a dish (RM)', fixed(m.matrix.profitable_at)],
+    [],
+    ['Dish', 'Categories', 'Place', 'On a menu', 'Sold', 'Sold before', 'Sales (RM)', 'Sales before (RM)', 'Share of dish sales (%)',
+      'Share of dishes sold (%)', 'Average price (RM)', 'Ingredients each (RM)', 'Earned each (RM)', 'Margin (%)', 'Gross profit (RM)'],
+  ]
+  m.dishes.forEach((d) => rows.push([d.name, d.categories.join('; '), DISH_CLASS[d.class].label, d.on_menu ? 'Yes' : 'No', d.quantity, d.previous_quantity,
+    fixed(d.sales), fixed(d.previous_sales), fixed(d.share * 100), fixed(d.mix * 100), fixed(d.average_price), fixed(d.unit_cost), fixed(d.unit_margin),
+    fixed(d.margin_percent), fixed(d.gross_profit)]))
+  rows.push([], ['Category', 'Dishes sold', 'Sold', 'Sales (RM)', 'Sales before (RM)', 'Share of dish sales (%)', 'Share with a known cost (%)',
+    'Gross profit of costed dishes (RM)', 'Their margin (%)'])
+  m.category_sales.forEach((c) => rows.push([c.name, c.dishes, c.quantity, fixed(c.sales), fixed(c.previous_sales), fixed(c.share * 100),
+    fixed(c.cost_known_share * 100), fixed(c.gross_profit), fixed(c.margin_percent)]))
+  rows.push([], ['Suggestion', 'What the figures show', 'What menu engineering suggests'])
+  m.suggestions.forEach((s) => rows.push([s.title, s.fact, s.advice]))
+  return rows.map((r) => r.map(cell).join(',')).join('\r\n')
+}
+
+/** A name as part of a file name: "Santé KLCC" is "sante-klcc". */
+export const slugOf = (name: string) =>
+  name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 /** Saves text as a file. The byte-order mark makes Excel read é and other letters right. */
 export const downloadText = (fileName: string, text: string, type = 'text/csv;charset=utf-8') => {

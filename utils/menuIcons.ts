@@ -6,6 +6,7 @@ import {
   BarChart3,
   Building2,
   Calendar,
+  ChartScatter,
   CircleArrowUp,
   Clipboard,
   Clock,
@@ -40,6 +41,7 @@ import {
 
 export const menuIcons: Record<string, Component> = {
   dashboard: House,
+  menuIntelligence: ChartScatter,
   menu: UtensilsCrossed,
   products: ShoppingBag,
   modifiers: SlidersHorizontal,

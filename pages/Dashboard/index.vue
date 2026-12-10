@@ -10,12 +10,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import StatTile from '@/components/custom/insights/StatTile.vue'
 import RankedBars from '@/components/custom/insights/RankedBars.vue'
 import DailyChart from '@/components/custom/insights/DailyChart.vue'
+import PeriodFilters from '@/components/custom/insights/PeriodFilters.vue'
 import { buildSidebarSections } from '~/utils/sidebarMenu'
 import { menuIcons } from '~/utils/menuIcons'
 import { useToast } from '~/components/ui/toast/use-toast'
 import {
-  CHANNEL, MAX_DAYS, ORDER_STATE, ORDER_TYPE, RANGES, addDays, changeOf, commandCenterCsv, count, dayLabel, dayLong, daysBetween,
-  downloadText, hourLabel, isDay, malaysiaToday, money, moneyShort, percent, periodLabel, pointsOf, rangeDays, type RangeKey,
+  CHANNEL, ORDER_STATE, ORDER_TYPE, changeOf, commandCenterCsv, count, dayLabel, dayLong, downloadText, hourLabel, malaysiaToday, money,
+  moneyShort, percent, periodLabel, pointsOf, slugOf,
 } from '~/utils/insights'
 import type { CommandCenter, InsightAlert, RankedRow } from '@/types/insights'
 
@@ -28,8 +29,6 @@ const profileStore = useMyProfileStore()
 const { generateVipCode } = useUsers()
 const { getCommandCenter } = useInsights()
 const { toast } = useToast()
-const route = useRoute()
-const router = useRouter()
 
 const can = (permission: string) => {
   try {
@@ -45,42 +44,7 @@ const firstName = computed(() => profileStore.myProfile?.first_name?.trim() || '
 // ------------------------------------------------------------------------------------------------- days and outlet
 
 // The address keeps the view, so a link or a refresh shows the same days and outlet.
-const asked = (key: string) => {
-  const value = route.query[key]
-  return String((Array.isArray(value) ? value[0] : value) ?? '')
-}
-const today = ref(malaysiaToday())
-const askedRange = asked('range') as RangeKey
-const range = ref<RangeKey>(
-  RANGES.some((r) => r.key === askedRange) ? askedRange : isDay(asked('from')) && isDay(asked('to')) ? 'custom' : '30d',
-)
-const customFrom = ref(isDay(asked('from')) ? asked('from') : addDays(today.value, -29))
-const customTo = ref(isDay(asked('to')) ? asked('to') : today.value)
-const outletId = ref(asked('outlet'))
-
-const days = computed(() => (range.value === 'custom' ? { from: customFrom.value, to: customTo.value } : rangeDays(range.value, today.value)))
-const rangeProblem = computed(() => {
-  if (range.value !== 'custom') return ''
-  if (!isDay(customFrom.value) || !isDay(customTo.value)) return 'Pick a first and a last day.'
-  if (customFrom.value > customTo.value) return 'The first day must not be after the last day.'
-  if (daysBetween(customFrom.value, customTo.value) > MAX_DAYS) return `Pick at most ${MAX_DAYS} days.`
-  return ''
-})
-const pickCustom = () => {
-  customFrom.value = days.value.from
-  customTo.value = days.value.to
-  range.value = 'custom'
-}
-
-const remember = () =>
-  router.replace({
-    path: route.path,
-    query: {
-      ...(range.value !== '30d' && { range: range.value }),
-      ...(range.value === 'custom' && { from: customFrom.value, to: customTo.value }),
-      ...(outletId.value && { outlet: outletId.value }),
-    },
-  })
+const { today, range, customFrom, customTo, outletId, days, rangeProblem, pickCustom, remember } = useInsightPeriod()
 
 // ---------------------------------------------------------------------------------------------------------- loading
 
@@ -298,9 +262,7 @@ const orderTime = (iso: string) =>
 const exportCsv = () => {
   const c = data.value
   if (!c) return
-  const slug = c.outlet_id
-    ? `-${outletName.value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
-    : ''
+  const slug = c.outlet_id ? `-${slugOf(outletName.value)}` : ''
   downloadText(`sante-command-center-${c.from}-to-${c.to}${slug}.csv`, commandCenterCsv(c, outletName.value))
 }
 const print = () => window.print()
@@ -368,47 +330,17 @@ const copyVipCode = async () => {
 
     <template v-if="seesSales">
       <!-- What the page is about: the days and the outlet. Everything below follows them. -->
-      <div class="no-print flex flex-wrap items-center gap-2">
-        <div class="inline-flex flex-wrap gap-1 rounded-lg border border-slate-300 bg-white p-1 shadow-sm" role="group" aria-label="Days">
-          <button
-            v-for="r in RANGES"
-            :key="r.key"
-            type="button"
-            :aria-pressed="range === r.key"
-            class="min-h-[36px] rounded-md px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
-            :class="range === r.key ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'"
-            @click="range = r.key"
-          >
-            {{ r.label }}
-          </button>
-          <button
-            type="button"
-            :aria-pressed="range === 'custom'"
-            class="min-h-[36px] rounded-md px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
-            :class="range === 'custom' ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'"
-            @click="pickCustom"
-          >
-            Pick days
-          </button>
-        </div>
-        <div v-if="range === 'custom'" class="flex flex-wrap items-center gap-2">
-          <label for="cc-from" class="text-sm font-medium text-slate-700">From</label>
-          <input id="cc-from" v-model="customFrom" type="date" :max="today" class="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" />
-          <label for="cc-to" class="text-sm font-medium text-slate-700">to</label>
-          <input id="cc-to" v-model="customTo" type="date" :max="today" class="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" />
-        </div>
-        <label for="cc-outlet" class="sr-only">Outlet</label>
-        <select
-          id="cc-outlet"
-          v-model="outletId"
-          class="h-11 max-w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-        >
-          <option value="">All outlets</option>
-          <option v-for="o in data?.outlets ?? []" :key="o.id" :value="o.id">
-            {{ o.name }}{{ o.status === 'on-hold' ? ' (on hold)' : o.status === 'closed' ? ' (closed)' : '' }}
-          </option>
-        </select>
-        <div class="flex gap-2 sm:ml-auto">
+      <PeriodFilters
+        v-model:range="range"
+        v-model:from="customFrom"
+        v-model:to="customTo"
+        v-model:outlet="outletId"
+        :today="today"
+        :outlets="data?.outlets ?? []"
+        id-prefix="cc"
+        @custom="pickCustom"
+      >
+        <template #actions>
           <button type="button" class="btn-outline" :disabled="!data" @click="exportCsv">
             <Download class="h-4 w-4" aria-hidden="true" />
             Download CSV
@@ -417,8 +349,8 @@ const copyVipCode = async () => {
             <Printer class="h-4 w-4" aria-hidden="true" />
             Print
           </button>
-        </div>
-      </div>
+        </template>
+      </PeriodFilters>
       <p v-if="rangeProblem" role="alert" class="text-sm font-medium text-red-700">{{ rangeProblem }}</p>
       <p v-else-if="caption" class="-mt-1 text-sm text-slate-600">{{ caption }}</p>
 
