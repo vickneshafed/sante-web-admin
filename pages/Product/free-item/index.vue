@@ -20,6 +20,20 @@
           </select>
         </label>
 
+        <!-- The app shows the promo with the product's own picture. -->
+        <div v-if="chosen" class="flex items-center gap-3 rounded-md border border-gray-200 p-3">
+          <img v-if="chosen.image_url" :src="chosen.image_url" :alt="chosen.name" class="h-20 w-20 shrink-0 rounded-lg object-cover" />
+          <div v-else class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500">No picture</div>
+          <p class="text-gray-600">
+            <template v-if="chosen.image_url">Customers see this picture on the promo in the app.</template>
+            <template v-else>
+              This product has no picture yet.
+              <NuxtLink :to="{ path: '/product/products/product-edit', query: { id: chosen.id } }" class="font-semibold text-[#011B1F] underline">Add one in Products</NuxtLink>
+              so customers see it in the app.
+            </template>
+          </p>
+        </div>
+
         <div class="grid grid-cols-2 gap-4">
           <label class="flex flex-col gap-1">
             <span class="text-gray-600">Starts</span>
@@ -50,7 +64,7 @@
     </div>
 
     <!-- Promo list -->
-    <div class="mt-8 max-w-5xl">
+    <div class="mt-8 max-w-6xl">
       <h2 class="font-semibold text-[#011B1F] mb-3">Promos</h2>
       <div class="relative overflow-x-auto">
       <table class="w-full text-sm border border-gray-100 rounded-lg overflow-hidden">
@@ -72,7 +86,12 @@
           </tr>
           <tr v-for="promo in promos" :key="promo.id" class="border-b border-gray-100">
             <td class="px-4 py-3 font-medium">{{ promo.name }}</td>
-            <td class="px-4 py-3">{{ promo.product_name }}</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <img v-if="imageOf(promo.product_id)" :src="imageOf(promo.product_id)" alt="" class="h-10 w-10 shrink-0 rounded-md object-cover" loading="lazy" />
+                <span>{{ promo.product_name }}</span>
+              </div>
+            </td>
             <td class="px-4 py-3">{{ formatDate(promo.starts_at) }}</td>
             <td class="px-4 py-3">{{ formatDate(promo.ends_at) }}</td>
             <td class="px-4 py-3">{{ statusLabel[promo.status] || promo.status }}</td>
@@ -90,7 +109,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useToast } from '@/components/ui/toast/use-toast'
 
 const { toast } = useToast()
@@ -109,6 +128,10 @@ const statusLabel = { upcoming: 'Upcoming', running: 'Running', paused: 'Paused'
 
 const emptyForm = () => ({ name: 'Free Sante Clucker', product_id: '', starts_at: '', ends_at: '', is_active: true })
 const form = ref(emptyForm())
+
+// The product's own picture: the one the app shows on the promo.
+const chosen = computed(() => products.value.find((p) => p.id === form.value.product_id))
+const imageOf = (productId) => products.value.find((p) => p.id === productId)?.image_url || ''
 
 // Stored times are UTC ISO strings. A datetime-local input needs local time without a zone.
 const toLocalInput = (iso) => {
@@ -138,7 +161,7 @@ const loadData = async () => {
       getAllProducts(id)
     ])
     promos.value = promoResponse.promos || []
-    products.value = (productResponse.data || []).map((p) => ({ id: p.id, name: p.name }))
+    products.value = (productResponse.data || []).map((p) => ({ id: p.id, name: p.name, image_url: p.image_url }))
   } catch (error) {
     console.error('Failed to load free item promos', error)
     toast({ title: 'Error', description: 'Could not load promos.', variant: 'destructive' })
