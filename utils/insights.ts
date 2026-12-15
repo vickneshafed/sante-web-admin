@@ -1,6 +1,6 @@
 // What the Command Center on the Home page needs besides the call: days by Malaysia's calendar, the quick ranges,
 // figures written out, the change from the days before, the little trend lines, and the export.
-import type { CommandCenter, DishClass, InsightOrderState, MenuIntelligence } from '@/types/insights'
+import type { CommandCenter, DishClass, InsightOrderState, MenuIntelligence, ProductSales, PromotionSale } from '@/types/insights'
 import { crmMoney } from '@/utils/crm'
 
 // ------------------------------------------------------------------------------------------------------------- days
@@ -152,6 +152,9 @@ export const ORDER_STATE: Record<InsightOrderState, { label: string; cls: string
  * colour blindness together with the others (the dataviz validator, all pairs); a dish's corner of the matrix says the
  * same thing, so the colour is never all there is.
  */
+/** What kind of promotion a row of the Product Sales page is. */
+export const PROMOTION_KIND: Record<PromotionSale['kind'], string> = { voucher: 'Voucher', free_item: 'Free item', none: 'None' }
+
 export const DISH_CLASS: Record<DishClass, { label: string; plural: string; hint: string; color: string; badge: string }> = {
   star: { label: 'Star', plural: 'Stars', hint: 'Popular, and earns at least the average.', color: '#00A859', badge: 'bg-emerald-50 text-emerald-800 ring-emerald-200' },
   plowhorse: { label: 'Plowhorse', plural: 'Plowhorses', hint: 'Popular, but earns below the average.', color: '#257de0', badge: 'bg-blue-50 text-blue-800 ring-blue-200' },
@@ -291,6 +294,63 @@ export const menuCsv = (m: MenuIntelligence, outletName: string, categoryName: s
   rows.push([], ['Suggestion', 'What the figures show', 'What menu engineering suggests'])
   m.suggestions.forEach((s) => rows.push([s.title, s.fact, s.advice]))
   return rows.map((r) => r.map(cell).join(',')).join('\r\n')
+}
+
+/**
+ * Every figure of the Product Sales page as sheets of rows, for an Excel file: the summary, each product, each
+ * promotion and each add-on. Amounts are numbers, so Excel can add them up.
+ */
+export const productSalesSheets = (m: ProductSales, outletName: string, categoryName: string) => {
+  const num = (v: number | null | undefined) => (v === null || v === undefined ? '' : Math.round(v * 100) / 100)
+  const line = (name: string, f: (t: ProductSales['current']) => number | null) => [name, num(f(m.current)), num(f(m.previous))]
+  const summary: unknown[][] = [
+    ['Santé Product Sales'],
+    ['Days', `${m.from} to ${m.to}`],
+    ['Compared with', `${m.previous_from} to ${m.previous_to}`],
+    ['Outlet', outletName],
+    ['Category', categoryName],
+    ['Worked out at', m.checked_at],
+    [],
+    ['Figure', 'These days', 'The days before'],
+    line('Items sold', (t) => t.quantity),
+    line('Of them, on a voucher', (t) => t.voucher_quantity),
+    line('Of them, given free', (t) => t.free_quantity),
+    line('Gross at menu price (RM)', (t) => t.gross),
+    line('Free items at menu price (RM)', (t) => t.free_worth),
+    line('Voucher discounts (RM)', (t) => t.voucher_discount),
+    line('Net sales (RM)', (t) => t.net),
+    line('Net sales of products with a known cost (RM)', (t) => t.costed_net),
+    line('Their ingredients (RM)', (t) => t.cost),
+    line('Their profit after discounts (RM)', (t) => t.profit),
+    line('Their margin (%)', (t) => t.margin_percent),
+    line('Share of gross with a known cost (%)', (t) => t.cost_known_share * 100),
+    [],
+    ['What stands out'],
+    ...m.notes.map((n) => [n]),
+    [],
+    ['Gross is each product at the price charged, and the free ones at today\'s menu price.'],
+    ['A voucher\'s discount is on the whole order: it is spread over the order\'s items by what each brought in.'],
+    ['Net is gross less both, before service charge, tax and rounding. Ingredients are priced as they are today.'],
+  ]
+  const products: unknown[][] = [['Product', 'Categories', 'Items sold', 'On a voucher', 'Given free', 'Sold before', 'Gross (RM)', 'Free items (RM)',
+    'Voucher share (RM)', 'Net (RM)', 'Net before (RM)', 'Ingredients each (RM)', 'Ingredients (RM)', 'Profit after discounts (RM)', 'Margin (%)']]
+  m.products.forEach((p) => products.push([p.name, p.categories.join('; '), p.quantity, p.voucher_quantity, p.free_quantity, p.previous_quantity, num(p.gross),
+    num(p.free_worth), num(p.voucher_discount), num(p.net), num(p.previous_net), num(p.unit_cost), num(p.cost), num(p.profit), num(p.margin_percent)]))
+  const c = m.current
+  products.push(['Total', '', c.quantity, c.voucher_quantity, c.free_quantity, m.previous.quantity, num(c.gross), num(c.free_worth), num(c.voucher_discount),
+    num(c.net), num(m.previous.net), '', num(c.cost), num(c.profit), num(c.margin_percent)])
+  const promotions: unknown[][] = [['Promotion', 'Kind', 'Code', 'Orders', 'Customers', 'Items', 'Gross (RM)', 'Took off (RM)', 'Net (RM)', 'Per order (RM)',
+    'Bought alongside (RM)', 'Orders that bought alongside', 'Ingredients of the free items (RM)']]
+  m.promotions.forEach((p) => promotions.push([p.name, PROMOTION_KIND[p.kind], p.code, p.orders, p.customers, p.quantity, num(p.gross), num(p.discount), num(p.net),
+    num(p.average_order), p.kind === 'free_item' ? num(p.alongside) : '', p.kind === 'free_item' ? p.alongside_orders : '', num(p.cost)]))
+  const addOns: unknown[][] = [['Add-on', 'Group', 'Sold', 'Orders', 'Value at today\'s price (RM)', 'Items sold with it', 'Items that offer it sold', 'Taken (%)']]
+  m.add_ons.forEach((a) => addOns.push([a.name, a.group, a.quantity, a.orders, num(a.value), a.taken, a.offered, num(a.take_rate === null ? null : a.take_rate * 100)]))
+  return [
+    { name: 'Summary', rows: summary },
+    { name: 'By product', rows: products },
+    { name: 'By promotion', rows: promotions },
+    { name: 'Add-ons', rows: addOns },
+  ]
 }
 
 /** A name as part of a file name: "Santé KLCC" is "sante-klcc". */

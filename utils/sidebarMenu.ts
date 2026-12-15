@@ -106,6 +106,7 @@ export function buildSidebarSections(can: (permission: string) => boolean, every
           submenu: [
             { title: 'Overview', path: '/finance/overview', icon: 'overview', hint: 'How much was sold, at a glance.', enabled: can('read_finance_overview') },
             { title: 'Full Report', path: '/finance/full-report', icon: 'fullReport', hint: 'Sales in detail, for any dates.', enabled: can('read_finance_full_report') },
+            { title: 'Product Sales', path: '/finance/product-sales', icon: 'productSales', hint: 'What each product sold, and what promotions took off it.', enabled: can('read_finance_overview') },
             { title: 'Payout Report', path: '/finance/payout-report', icon: 'payoutReport', hint: 'Money paid out to the bank.', enabled: can('read_finance_payout_report') },
             { title: 'Transactions', path: '/finance/transaction', icon: 'transactions', hint: 'Every payment, one by one.', enabled: can('read_finance_transaction') },
           ],

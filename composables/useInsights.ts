@@ -1,4 +1,4 @@
-import type { CommandCenter, CommandCenterQuery, MenuIntelligence, MenuQuery } from '@/types/insights'
+import type { CommandCenter, CommandCenterQuery, MenuIntelligence, MenuQuery, ProductSales, ProductSalesQuery } from '@/types/insights'
 
 /** The insights pages' calls. They only read. Errors are thrown: the page shows them with a "Try again". */
 export const useInsights = () => {
@@ -21,5 +21,13 @@ export const useInsights = () => {
       headers: { Authorization: `${token.value}` },
     })
 
-  return { getCommandCenter, getMenuIntelligence }
+  const getProductSales = (query: ProductSalesQuery) =>
+    $fetch<ProductSales>('/api/admin/insights/product-sales', {
+      baseURL,
+      method: 'POST',
+      body: query,
+      headers: { Authorization: `${token.value}` },
+    })
+
+  return { getCommandCenter, getMenuIntelligence, getProductSales }
 }

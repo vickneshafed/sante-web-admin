@@ -133,13 +133,13 @@ const tiles = computed(() => {
     {
       key: 'revenue', label: 'Net sales', value: money(cur.revenue), delta: changeOf(cur.revenue, prev.revenue),
       before: `Was ${money(prev.revenue)}`, points: daily.map((d) => d.revenue), to: '/finance/overview',
-      help: 'Orders that were completed and paid for, after discounts: the net sales of the Full Report.',
+      help: 'Orders that were paid for and not cancelled, after discounts: the net sales of the Full Report.',
     },
     {
       key: 'orders', label: 'Orders', value: count(cur.orders), delta: changeOf(cur.orders, prev.orders),
       before: `Was ${count(prev.orders)}`, points: daily.map((d) => d.orders),
       to: can('read_finance_transaction') ? '/finance/transaction' : undefined,
-      help: 'Orders that were completed and paid for.',
+      help: 'Orders that were paid for and not cancelled.',
     },
     {
       key: 'average', label: 'Average order', value: money(cur.average_order),
@@ -433,7 +433,7 @@ const copyVipCode = async () => {
             </section>
             <section class="app-card min-w-0 p-4" aria-labelledby="cc-orders">
               <h2 id="cc-orders" class="text-base font-semibold text-slate-900">{{ oneDay ? 'Orders by hour' : 'Orders by day' }}</h2>
-              <p class="text-sm text-slate-500">Completed, paid orders.</p>
+              <p class="text-sm text-slate-500">Paid orders that were not cancelled.</p>
               <DailyChart v-if="chart" type="bar" :labels="chart.labels" :titles="chart.titles" :current="chart.orders" name="Orders" :format="count" :axis="axisCount" :height="220" />
               <details class="no-print mt-2 rounded-lg border border-slate-200">
                 <summary class="cursor-pointer select-none px-3 py-2 text-sm font-semibold text-slate-700">Show the figures as a table</summary>

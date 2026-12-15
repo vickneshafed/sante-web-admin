@@ -436,7 +436,7 @@ const print = () => window.print()
               <details class="mt-3 rounded-lg border border-slate-200">
                 <summary class="cursor-pointer select-none px-3 py-2 text-sm font-semibold text-slate-700">How this is worked out</summary>
                 <ul class="flex list-disc flex-col gap-1 px-3 pb-3 pl-7 text-sm text-slate-700">
-                  <li>Sales are each dish's lines in completed, paid orders: the add-ons chosen with it are in, order discounts are not taken off. Add-ons sold on lines of their own are left out, as on the Sales pages.</li>
+                  <li>Sales are each dish's lines in paid orders that were not cancelled: the add-ons chosen with it are in, order discounts are not taken off. Add-ons sold on lines of their own are left out, as on the Sales pages.</li>
                   <li>A dish's cost is its recipe in Products, at each ingredient's price today. The add-ons' ingredients are not counted, so a dish sold with paid add-ons earns a little less than it shows.</li>
                   <li>Popular: a dish sold at least 70% of an equal share of the dishes sold (Kasavana and Smith's rule).</li>
                   <li>Profitable: a dish earned at least the average of the dishes sold whose cost is known, weighted by how many of each sold.</li>

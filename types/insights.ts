@@ -9,7 +9,7 @@ export interface CommandCenterQuery {
 
 /** How a run of days did. The expense fields are null for someone who may not open the Full Report. */
 export interface InsightTotals {
-  /** Net sales: completed, paid orders, after discounts; the Full Report's net sales. */
+  /** Net sales: paid orders that were not cancelled, after discounts; the Full Report's net sales. */
   revenue: number
   orders: number
   average_order: number
@@ -229,5 +229,119 @@ export interface MenuIntelligence {
     profitable_at: number | null
   }
   suggestions: MenuSuggestion[]
+  checked_at: string
+}
+
+// ------------------------------------------------------------------------------------------------- Product Sales
+// What POST /api/admin/insights/product-sales returns.
+
+export interface ProductSalesQuery {
+  from?: string
+  to?: string
+  outlet_id?: string
+  category_id?: string
+}
+
+/** What some lines brought in, and what the promotions took off them. */
+export interface SalesFigures {
+  quantity: number
+  /** Of them, in an order that used a voucher. */
+  voucher_quantity: number
+  /** Of them, given free. */
+  free_quantity: number
+  /** The lines at the price charged, and the free ones at today's menu price. */
+  gross: number
+  free_worth: number
+  /** Their share of their orders' voucher discounts. */
+  voucher_discount: number
+  /** Gross less both, before service charge, tax and rounding. */
+  net: number
+}
+
+export interface SalesTotals extends SalesFigures {
+  /** Different products sold. */
+  products: number
+  /** The products whose ingredient cost is known: their net, their cost, and what was left. */
+  costed_net: number
+  cost: number
+  profit: number
+  /** 0 to 1: their share of the gross. */
+  cost_known_share: number
+  margin_percent: number | null
+}
+
+export interface ProductSale extends SalesFigures {
+  product_id: string
+  name: string
+  image_url: string
+  categories: string[]
+  category_ids: string[]
+  previous_quantity: number
+  previous_net: number
+  /** One portion's ingredients at today's prices; null when the recipe or a price is missing. */
+  unit_cost: number | null
+  /** For every one sold, the free ones too. */
+  cost: number | null
+  /** Net less cost: what was left after discounts. */
+  profit: number | null
+  margin_percent: number | null
+}
+
+export interface PromotionSale {
+  kind: 'voucher' | 'free_item' | 'none'
+  id: string
+  name: string
+  /** A voucher's code. */
+  code: string
+  orders: number
+  customers: number
+  /** The items it applied to: a voucher's order's items, or the free ones. */
+  quantity: number
+  gross: number
+  /** What it took off: the voucher's discount, or the free ones at menu price. */
+  discount: number
+  net: number
+  average_order: number | null
+  /** A free item only: what was paid for in the same orders, and in how many of them. */
+  alongside: number
+  alongside_orders: number
+  /** A free item only: the free ones' ingredients; null when not known. */
+  cost: number | null
+}
+
+export interface AddOnSale {
+  option_id: string
+  name: string
+  group: string
+  quantity: number
+  orders: number
+  /** At today's add-on price. */
+  value: number
+  /** How many of the products that offer it were sold with it, out of `offered` sold. */
+  taken: number
+  offered: number
+  /** 0 to 1; null when none of those products sold. */
+  take_rate: number | null
+}
+
+export interface ProductSales {
+  from: string
+  to: string
+  previous_from: string
+  previous_to: string
+  days: number
+  outlet_id: string
+  category_id: string
+  outlets: InsightOutlet[]
+  categories: { id: string; name: string }[]
+  current: SalesTotals
+  previous: SalesTotals
+  /** The products sold in these days, by what was left. */
+  products: ProductSale[]
+  /** The vouchers and free item promos by what they took off, then the lines on none. */
+  promotions: PromotionSale[]
+  add_ons: AddOnSale[]
+  /** What stands out, in words. */
+  notes: string[]
   checked_at: string
 }
