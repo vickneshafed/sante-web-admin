@@ -128,6 +128,7 @@ export function buildSidebarSections(can: (permission: string) => boolean, every
       items: [
         { title: 'Welcome Screens', path: '/communication/onboarding', icon: 'onboarding', hint: 'The first screens a new customer sees in the app.', enabled: can('manage_onboarding') },
         { title: 'Announcements', path: '/communication/announcement', icon: 'announcement', hint: 'News and banners shown in the app.', enabled: can('manage_announcement') },
+        { title: 'Push Notifications', path: '/communication/push', icon: 'push', hint: 'Messages that pop up on customers\' phones and stay in their app inbox.', enabled: can('manage_announcement') },
         { title: 'Order Methods', path: '/communication/order-method', icon: 'orderMethod', hint: 'Dine-in, takeaway and delivery in the app.', enabled: can('manage_order_method') },
         { title: 'Feedback', path: '/communication/feedback', icon: 'feedback', hint: 'What customers said about their orders.', enabled: can('manage_feedback') },
         {
