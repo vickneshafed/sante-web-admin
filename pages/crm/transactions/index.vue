@@ -220,7 +220,7 @@ const open = (event: MouseEvent, row: TransactionRow) => {
                   {{ r.order_number || 'Order' }}
                 </NuxtLink>
                 <span class="block text-xs text-slate-500">{{ crmDateTime(r.order_date) || '—' }}</span>
-                <span v-if="r.receipt_number" class="block text-xs text-slate-400">Receipt {{ r.receipt_number }}</span>
+                <span v-if="r.receipt_number" class="block text-xs text-slate-500">Receipt {{ r.receipt_number }}</span>
               </td>
               <td class="max-w-[260px] px-3 py-3">
                 <span v-if="r.customer_deleted" class="text-slate-500">Deleted account</span>
@@ -247,15 +247,14 @@ const open = (event: MouseEvent, row: TransactionRow) => {
               <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-slate-900">{{ crmMoney(r.total) }}</td>
               <td class="py-3 pl-3 pr-4">
                 <span class="inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset" :class="crmOrder(r).cls">{{ crmOrder(r).label }}</span>
-                <NuxtLink
+                <span
                   v-if="r.attention"
-                  :to="`/crm/transactions/${r.id}`"
-                  class="mt-1 flex w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  class="mt-1 flex w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
                   :class="CRM_ATTENTION[r.attention].cls"
                   :title="CRM_ATTENTION[r.attention].why"
                 >
                   {{ CRM_ATTENTION[r.attention].label }}
-                </NuxtLink>
+                </span>
               </td>
             </tr>
           </tbody>

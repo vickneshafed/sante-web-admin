@@ -2,7 +2,7 @@
 // One app order's payment, for when a customer says they paid and the order says otherwise: every payment started for
 // it, every answer the bank or the card gateway gave, the references to quote to them, and a check with FPX that
 // changes nothing unless someone confirms.
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RefreshCw, TriangleAlert } from 'lucide-vue-next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -149,6 +149,19 @@ const verdict = computed(() => {
   return `SANTE has the order paid, but FPX says it was not${why}. Ask FPX before you do anything.`
 })
 
+const confirmBox = ref<HTMLElement | null>(null)
+const markButton = ref<HTMLButtonElement | null>(null)
+const askToConfirm = async () => {
+  confirming.value = true
+  await nextTick()
+  confirmBox.value?.focus()
+}
+const cancelConfirm = async () => {
+  confirming.value = false
+  await nextTick()
+  markButton.value?.focus()
+}
+
 const runMarkPaid = async () => {
   marking.value = true
   checkError.value = ''
@@ -233,8 +246,10 @@ const runMarkPaid = async () => {
                   <span class="inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset" :class="CRM_ANSWER[a.result].cls">{{ CRM_ANSWER[a.result].label }}</span>
                 </div>
                 <p v-if="detail(a)" class="mt-1 break-words text-sm text-slate-700">{{ detail(a) }}</p>
-                <details v-if="Object.keys(a.fields).length" class="mt-1 text-sm">
-                  <summary class="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-800">Everything it said ({{ Object.keys(a.fields).length }})</summary>
+                <details v-if="Object.keys(a.fields).length" class="text-sm">
+                  <summary class="-mb-2 inline-flex min-h-[44px] cursor-pointer items-center rounded text-xs font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                    Everything it said ({{ Object.keys(a.fields).length }})
+                  </summary>
                   <dl class="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-xl bg-slate-50 px-3 py-2 font-mono text-xs">
                     <template v-for="key in Object.keys(a.fields).sort()" :key="key">
                       <dt class="text-slate-500">{{ key }}</dt>
@@ -254,33 +269,23 @@ const runMarkPaid = async () => {
           </section>
 
           <!-- What was started at the provider -->
-          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="attempts">
+          <section class="rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="attempts">
             <h2 id="attempts" class="border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900">Payments started</h2>
-            <div v-if="story.attempts.length" class="overflow-x-auto">
-              <table class="w-full min-w-[560px] text-left text-sm">
-                <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th scope="col" class="py-2.5 pl-4 pr-3">When</th>
-                    <th scope="col" class="px-3 py-2.5">With</th>
-                    <th scope="col" class="px-3 py-2.5 text-right">Amount</th>
-                    <th scope="col" class="px-3 py-2.5">Status</th>
-                    <th scope="col" class="py-2.5 pl-3 pr-4">Reference</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="t in story.attempts" :key="t.id" class="border-b border-slate-100 align-top last:border-0">
-                    <td class="whitespace-nowrap py-2.5 pl-4 pr-3 text-slate-700">{{ crmDateTime(t.at) }}</td>
-                    <td class="whitespace-nowrap px-3 py-2.5 text-slate-700">{{ crmPayment(t.method) }}</td>
-                    <td class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-slate-900">{{ crmMoney(t.amount) }}</td>
-                    <td class="px-3 py-2.5 text-slate-700">
-                      {{ crmWords(t.status) }}
-                      <span v-if="t.error" class="block break-all font-mono text-xs text-slate-500">{{ t.error }}</span>
-                    </td>
-                    <td class="break-all py-2.5 pl-3 pr-4 font-mono text-xs text-slate-700">{{ t.gateway_reference }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <ol v-if="story.attempts.length" class="divide-y divide-slate-100">
+              <li v-for="t in story.attempts" :key="t.id" class="px-4 py-3">
+                <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                  <div class="min-w-0">
+                    <p class="font-medium text-slate-900">{{ crmPayment(t.method) }} · <span class="tabular-nums">{{ crmMoney(t.amount) }}</span></p>
+                    <p class="text-xs text-slate-500">{{ crmDateTime(t.at) }}</p>
+                  </div>
+                  <span class="text-sm text-slate-700">{{ crmWords(t.status) }}</span>
+                </div>
+                <p v-if="t.gateway_reference" class="mt-1 text-sm text-slate-600">
+                  Reference <span class="select-all break-all font-mono text-xs text-slate-900">{{ t.gateway_reference }}</span>
+                </p>
+                <p v-if="t.error" class="mt-1 break-all font-mono text-xs text-slate-600">{{ t.error }}</p>
+              </li>
+            </ol>
             <p v-else class="px-4 py-6 text-sm text-slate-600">No payment was started at a bank or card gateway for this order.</p>
           </section>
         </div>
@@ -331,9 +336,10 @@ const runMarkPaid = async () => {
           <DialogDescription>Asks FPX for this payment’s status. Nothing changes unless you confirm.</DialogDescription>
         </DialogHeader>
 
-        <div aria-live="polite" class="space-y-3 text-sm">
+        <p class="sr-only" role="status">{{ checking ? 'Asking FPX…' : verdict }}</p>
+        <div class="space-y-3 text-sm">
           <p v-if="checking" class="flex items-center gap-2 text-slate-600">
-            <RefreshCw class="h-4 w-4 animate-spin" aria-hidden="true" />
+            <RefreshCw class="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
             Asking FPX…
           </p>
           <p v-if="checkError" role="alert" class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">{{ checkError }}</p>
@@ -359,15 +365,15 @@ const runMarkPaid = async () => {
                 { label: 'Amount', value: check.theirs.amount != null ? crmMoney(check.theirs.amount) : '' },
                 { label: 'FPX transaction ID', value: check.theirs.reference },
                 { label: 'Bank', value: check.theirs.bank },
-              ].filter((r) => r.value)" :key="row.label" class="flex items-start justify-between gap-4 py-1.5">
+              ].filter((r) => r.value)" :key="row.label" class="flex flex-col gap-0.5 py-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <dt class="shrink-0 text-slate-500">{{ row.label }}</dt>
-                <dd class="min-w-0 break-all text-right text-slate-900">{{ row.value }}</dd>
+                <dd class="min-w-0 break-all text-slate-900 sm:text-right">{{ row.value }}</dd>
               </div>
             </dl>
             <p v-if="check.blocked" class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">{{ check.blocked }}</p>
 
-            <div v-if="confirming" class="rounded-xl border border-slate-300 px-3 py-2.5">
-              <p class="font-semibold text-slate-900">Mark {{ order?.order_number }} paid?</p>
+            <div v-if="confirming" ref="confirmBox" tabindex="-1" role="group" aria-labelledby="confirm-title" class="rounded-xl border border-slate-300 px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+              <p id="confirm-title" class="font-semibold text-slate-900">Mark {{ order?.order_number }} paid?</p>
               <ul class="mt-1 list-disc space-y-0.5 pl-5 text-slate-700">
                 <li>FPX is asked once more first. Nothing changes unless it still says paid.</li>
                 <li>The order goes to {{ order?.outlet_name || 'the outlet' }}’s POS to be made, as Preparing.</li>
@@ -380,12 +386,12 @@ const runMarkPaid = async () => {
 
         <DialogFooter class="gap-2 sm:gap-0">
           <template v-if="confirming">
-            <button type="button" class="btn-outline" :disabled="marking" @click="confirming = false">Cancel</button>
+            <button type="button" class="btn-outline" :disabled="marking" @click="cancelConfirm">Cancel</button>
             <button type="button" class="btn-primary" :disabled="marking" @click="runMarkPaid">{{ marking ? 'Marking it paid…' : 'Yes, mark it paid' }}</button>
           </template>
           <template v-else>
             <button type="button" class="btn-outline" :disabled="checking" @click="runCheck">Check again</button>
-            <button v-if="check?.can_mark_paid && !checking" type="button" class="btn-primary" @click="confirming = true">Mark as paid…</button>
+            <button v-if="check?.can_mark_paid && !checking" ref="markButton" type="button" class="btn-primary" @click="askToConfirm">Mark as paid…</button>
           </template>
         </DialogFooter>
       </DialogContent>
