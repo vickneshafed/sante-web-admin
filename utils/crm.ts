@@ -1,6 +1,6 @@
 // Words and numbers the CRM screens share, so a customer reads the same in the list, on their page and in the wallet.
 import { PaymentMethodOptions } from '~/constants/payment'
-import type { CustomerRow, TransactionItem, WalletStatus } from '~/types/crm'
+import type { CustomerRow, PaymentAnswer, PaymentAttention, TransactionItem, WalletStatus } from '~/types/crm'
 
 export const crmName = (c: { first_name: string; last_name: string }) => `${c.first_name} ${c.last_name}`.trim() || 'No name'
 
@@ -83,4 +83,30 @@ export const crmItems = (items: TransactionItem[], show = 2) => {
   const line = (i: TransactionItem) => (i.quantity > 1 ? `${i.quantity} × ${i.name}` : i.name)
   const more = items.length - show
   return items.slice(0, show).map(line).join(', ') + (more > 0 ? ` and ${more} more` : '')
+}
+
+/** Why a payment needs checking, as a pill and in a sentence. */
+export const CRM_ATTENTION: Record<Exclude<PaymentAttention, ''>, { label: string; cls: string; why: string }> = {
+  no_answer: {
+    label: 'No answer',
+    cls: PILL.wait,
+    why: 'The customer started paying, but no answer came back from the bank before the order was cancelled. The money may still have been taken.',
+  },
+  pending: {
+    label: 'Waiting',
+    cls: PILL.wait,
+    why: 'The payment waits for the company’s approver at the bank, or for a card review.',
+  },
+  paid_not_recorded: {
+    label: 'Paid at FPX',
+    cls: PILL.bad,
+    why: 'FPX says this payment went through, but SANTE has the order unpaid. Mark it paid, or refund the customer.',
+  },
+}
+
+/** A provider's answer in a word. */
+export const CRM_ANSWER: Record<PaymentAnswer['result'], { label: string; cls: string }> = {
+  paid: { label: 'Paid', cls: PILL.good },
+  pending: { label: 'Pending', cls: PILL.wait },
+  declined: { label: 'Not paid', cls: PILL.bad },
 }

@@ -120,8 +120,17 @@ export interface CustomerOrderPage {
   data: CustomerOrder[]
 }
 
-/** The quick lists above the transactions table. '' is every transaction. */
-export type TransactionList = '' | 'paid' | 'unpaid' | 'failed' | 'refunded' | 'cancelled'
+/** The quick lists above the transactions table. '' is every transaction; 'check' the app payments to check. */
+export type TransactionList = '' | 'paid' | 'unpaid' | 'failed' | 'refunded' | 'cancelled' | 'check'
+
+/** Where an order stands, in one word. */
+export type OrderState = Exclude<TransactionList, '' | 'check'>
+
+/**
+ * Why an app payment of the last 7 days needs checking with its provider: no answer came back before the order was
+ * cancelled, it waits for an approver or a review, or FPX told an admin it went through while SANTE has it unpaid.
+ */
+export type PaymentAttention = '' | 'no_answer' | 'pending' | 'paid_not_recorded'
 
 export interface TransactionQuery {
   list?: TransactionList
@@ -149,7 +158,8 @@ export interface TransactionRow {
   order_type: string
   order_status: string
   payment_status: string
-  state: Exclude<TransactionList, ''>
+  state: OrderState
+  attention: PaymentAttention
   payment_method: string
   total: number
   voucher_discount: number
@@ -170,6 +180,7 @@ export interface TransactionCounts {
   failed: number
   refunded: number
   cancelled: number
+  check: number
   paid_amount: number
 }
 
@@ -177,4 +188,92 @@ export interface TransactionPage {
   meta: Meta
   data: TransactionRow[]
   counts: TransactionCounts
+}
+
+/** An app order, as its payment page shows it. */
+export interface PaymentOrder {
+  id: string
+  business_id: string
+  order_number: string
+  receipt_number: string
+  order_date: string
+  created_at: string
+  /** When it last changed, such as when the payment window cancelled it. */
+  updated_at: string | null
+  outlet_name: string
+  order_type: string
+  order_status: string
+  payment_status: string
+  state: OrderState
+  total: number
+  payment_method: string
+  /** The provider the payment went to, when it is one SANTE hears back from. */
+  provider: '' | 'fpx' | 'cybersource'
+  /** The bank the customer picked at FPX. */
+  bank: string
+  banking: '' | 'personal' | 'corporate'
+  customer_id: string | null
+  customer_name: string
+  customer_deleted: boolean
+}
+
+/** A payment started at the provider for the order. */
+export interface PaymentAttempt {
+  id: string
+  at: string
+  amount: number
+  status: string
+  method: string
+  /** SANTE's reference, the order number for FPX. */
+  reference: string
+  /** The reference the provider was given. */
+  gateway_reference: string
+  error: string
+}
+
+/** One answer a provider gave about the order's payment. */
+export interface PaymentAnswer {
+  at: string
+  provider: string
+  /** bank: the provider told SANTE; browser: it came back with the customer's browser; check: FPX was asked; settle: an admin marked it paid. */
+  source: 'bank' | 'browser' | 'check' | 'settle'
+  result: 'paid' | 'pending' | 'declined'
+  code: string
+  meaning: string
+  amount: number | null
+  /** FPX's transaction id, or CyberSource's. */
+  reference: string
+  /** The bank, or the card and its last four digits. */
+  bank: string
+  /** Who asked FPX or marked it paid. Empty when the customer's app asked. */
+  asked_by: string
+  fields: Record<string, string>
+}
+
+export interface PaymentStory {
+  order: PaymentOrder
+  attempts: PaymentAttempt[]
+  answers: PaymentAnswer[]
+  attention: PaymentAttention
+  /** The payment went to FPX, so FPX can be asked about it. */
+  can_check: boolean
+  /** The person signed in may mark the business's app payments paid. */
+  may_mark_paid: boolean
+}
+
+/** FPX's answer when asked now, next to SANTE's side. */
+export interface PaymentCheck {
+  ours: OrderState
+  theirs: PaymentAnswer
+  /** The reference FPX was asked about. */
+  looked_up_by: string
+  agree: boolean
+  can_mark_paid: boolean
+  /** Why it may not be marked paid though FPX says it went through. */
+  blocked: string
+}
+
+export interface MarkPaidResult {
+  state: OrderState
+  already: boolean
 }

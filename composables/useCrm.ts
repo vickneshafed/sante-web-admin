@@ -1,6 +1,9 @@
-import type { CustomerDetail, CustomerOrderPage, CustomerPage, CustomerQuery, CustomerSummary, TransactionPage, TransactionQuery, WalletPage, WalletQuery } from '@/types/crm'
+import type { CustomerDetail, CustomerOrderPage, CustomerPage, CustomerQuery, CustomerSummary, MarkPaidResult, PaymentCheck, PaymentStory, TransactionPage, TransactionQuery, WalletPage, WalletQuery } from '@/types/crm'
 
-/** The calls of the CRM screens. They only read. Errors are thrown: the screen shows them with a "Try again". */
+/**
+ * The calls of the CRM screens. They only read, but for asking FPX about a payment, which is kept, and marking a payment
+ * paid. Errors are thrown: the screen shows them with a "Try again".
+ */
 export const useCrm = () => {
   const baseURL = useRuntimeConfig().public.apiUrl
   const { token } = useAuth()
@@ -17,6 +20,10 @@ export const useCrm = () => {
     get<CustomerOrderPage>(`/api/admin/crm/customer/${encodeURIComponent(id)}/orders`, { page, page_size: pageSize })
   const listWallet = (query: WalletQuery) => post<WalletPage>('/api/admin/crm/vouchers/list', query)
   const listTransactions = (query: TransactionQuery) => post<TransactionPage>('/api/admin/crm/transactions/list', query)
+  const order = (id: string) => `/api/admin/payments/orders/${encodeURIComponent(id)}`
+  const getPayment = (id: string) => get<PaymentStory>(order(id))
+  const checkPayment = (id: string) => post<PaymentCheck>(`${order(id)}/check`, {})
+  const markPaid = (id: string) => post<MarkPaidResult>(`${order(id)}/mark-paid`, {})
 
-  return { listCustomers, getCustomerSummary, getCustomer, listCustomerOrders, listWallet, listTransactions }
+  return { listCustomers, getCustomerSummary, getCustomer, listCustomerOrders, listWallet, listTransactions, getPayment, checkPayment, markPaid }
 }

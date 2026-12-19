@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Every order the app's customers placed, whatever became of it, and who placed it: what they bought, where, how it was
-// paid for and whether the money came in. The customer's name opens their own page.
+// paid for and whether the money came in. The customer's name opens their own page, and the order number its payment.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Search, X } from 'lucide-vue-next'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -17,6 +17,7 @@ const LISTS: { key: TransactionList; label: string; hint: string; count: keyof T
   { key: 'failed', label: 'Payment failed', hint: 'The payment did not go through', count: 'failed' },
   { key: 'refunded', label: 'Refunded', hint: 'Paid, then given back', count: 'refunded' },
   { key: 'cancelled', label: 'Cancelled', hint: 'The order was cancelled', count: 'cancelled' },
+  { key: 'check', label: 'Needs checking', hint: 'App payments of the last 7 days to check with the bank', count: 'check' },
 ]
 const PAGE_SIZES = [25, 50, 100]
 
@@ -215,7 +216,9 @@ const open = (event: MouseEvent, row: TransactionRow) => {
               @click="open($event, r)"
             >
               <td class="whitespace-nowrap py-3 pl-4 pr-3">
-                <span class="font-medium text-slate-900">{{ r.order_number || '—' }}</span>
+                <NuxtLink :to="`/crm/transactions/${r.id}`" class="font-medium text-slate-900 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                  {{ r.order_number || 'Order' }}
+                </NuxtLink>
                 <span class="block text-xs text-slate-500">{{ crmDateTime(r.order_date) || '—' }}</span>
                 <span v-if="r.receipt_number" class="block text-xs text-slate-400">Receipt {{ r.receipt_number }}</span>
               </td>
@@ -244,6 +247,15 @@ const open = (event: MouseEvent, row: TransactionRow) => {
               <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-slate-900">{{ crmMoney(r.total) }}</td>
               <td class="py-3 pl-3 pr-4">
                 <span class="inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset" :class="crmOrder(r).cls">{{ crmOrder(r).label }}</span>
+                <NuxtLink
+                  v-if="r.attention"
+                  :to="`/crm/transactions/${r.id}`"
+                  class="mt-1 flex w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  :class="CRM_ATTENTION[r.attention].cls"
+                  :title="CRM_ATTENTION[r.attention].why"
+                >
+                  {{ CRM_ATTENTION[r.attention].label }}
+                </NuxtLink>
               </td>
             </tr>
           </tbody>
@@ -251,7 +263,9 @@ const open = (event: MouseEvent, row: TransactionRow) => {
       </div>
 
       <div v-if="!loading && !rows.length && !error" class="px-6 py-14 text-center">
-        <p class="text-sm font-medium text-slate-800">{{ narrowed ? 'No transaction matches.' : 'No customer has placed an order yet. Orders from the app show up here.' }}</p>
+        <p class="text-sm font-medium text-slate-800">
+          {{ list === 'check' && !search && !from && !to ? 'No app payment of the last 7 days needs checking.' : narrowed ? 'No transaction matches.' : 'No customer has placed an order yet. Orders from the app show up here.' }}
+        </p>
         <button v-if="narrowed" type="button" class="mt-2 text-sm font-medium text-primary hover:underline" @click="showAll">Show every transaction</button>
       </div>
 
