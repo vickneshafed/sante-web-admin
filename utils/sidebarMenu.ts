@@ -36,7 +36,10 @@ export function buildSidebarSections(can: (permission: string) => boolean, every
   const sections: SidebarSection[] = [
     {
       title: null,
-      items: [{ title: 'Home', path: '/dashboard', icon: 'dashboard' }],
+      items: [
+        { title: 'Home', path: '/dashboard', icon: 'dashboard' },
+        { title: 'Guide', path: '/guide', icon: 'guide', hint: 'The everyday jobs in this admin, step by step.' },
+      ],
     },
     {
       title: 'Insights',

@@ -5,6 +5,7 @@ import {
   Banknote,
   BarChart3,
   BellRing,
+  BookOpen,
   Building2,
   Calendar,
   ChartBarStacked,
@@ -43,6 +44,7 @@ import {
 
 export const menuIcons: Record<string, Component> = {
   dashboard: House,
+  guide: BookOpen,
   menuIntelligence: ChartScatter,
   menu: UtensilsCrossed,
   products: ShoppingBag,
