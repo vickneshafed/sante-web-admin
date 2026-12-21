@@ -7,6 +7,7 @@ import { useToast } from '~/components/ui/toast/use-toast'
 import CreateDeliveryDialog from '~/components/custom/communication/CreateDeliveryDialog.vue';
 import type { Delivery } from '@/types/communication';
 import ImageDialog from '@/components/custom/imageDialog.vue';
+import OutletOrderMethods from '~/components/custom/communication/OutletOrderMethods.vue';
 
 const { getMe, me } = useUsers()
 const { updateDelivery, queryDeliveryWithFilters, deleteDelivery } = useCommunication();
@@ -195,6 +196,7 @@ const deleteDeliveryFunction = async (data: any) => {
                 Add an order method
             </button>
         </PageHeader>
+        <OutletOrderMethods :business-id="businessId" class="mb-8" />
         <div class="app-card flex flex-col gap-4 p-4">
             <div>
                 <div class="border-t border-dashed border-gray-300"></div>

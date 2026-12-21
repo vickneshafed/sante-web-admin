@@ -59,3 +59,19 @@ export interface FeedbackQuestion {
 	created_at: string;
 	updated_at?: string;
 }
+
+/** How an outlet takes one way of ordering in the app: on, coming soon (shown, not orderable) or off (not shown). */
+export type OrderMethodState = 'on' | 'soon' | 'off'
+
+export interface OrderMethods {
+	dine_in: OrderMethodState;
+	take_away: OrderMethodState;
+	drive_thru: OrderMethodState;
+	delivery: OrderMethodState;
+}
+
+export interface OutletOrderMethods {
+	id: string;
+	name: string;
+	order_methods: OrderMethods;
+}

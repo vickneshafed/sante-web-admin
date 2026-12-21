@@ -1,4 +1,4 @@
-import type { Onboarding, Announcement, Delivery, FeedbackQuestion } from '@/types/communication';
+import type { Onboarding, Announcement, Delivery, FeedbackQuestion, OrderMethods, OutletOrderMethods } from '@/types/communication';
 import type { Meta } from '@/types/common';
 
 export const useCommunication = () => {
@@ -288,6 +288,24 @@ export const useCommunication = () => {
         }
     }
 
+    // How each outlet takes orders in the app (dine-in, takeaway, drive-thru, delivery).
+    const getOutletOrderMethods = async (businessID: string) => {
+        const { outlets } = await $fetch<{ outlets: OutletOrderMethods[] }>(`/api/admin/business/order-methods/${businessID}`, {
+            baseURL: baseUrl,
+            headers,
+            method: 'GET'
+        })
+        return outlets
+    }
+
+    const setOutletOrderMethods = (outletID: string, methods: OrderMethods) =>
+        $fetch<OrderMethods>(`/api/admin/business/order-methods/outlet/${outletID}`, {
+            baseURL: baseUrl,
+            headers,
+            method: 'POST',
+            body: methods
+        })
+
     const createDelivery = async (body: {
         business_id: string,
         file: File
@@ -479,6 +497,8 @@ export const useCommunication = () => {
         createDelivery,
         updateDelivery,
         deleteDelivery,
+        getOutletOrderMethods,
+        setOutletOrderMethods,
 
         // Feedback Question
         queryFeedbackQuestionWithFilters,
