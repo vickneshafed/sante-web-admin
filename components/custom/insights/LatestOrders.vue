@@ -2,6 +2,7 @@
 // The latest orders of the days in view, whatever became of them. Search by order number, outlet or type, keep one
 // status, and page through them. An order opens its page when the person may see transactions.
 import { ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-vue-next'
+import { useEventListener } from '@vueuse/core'
 import { NuxtLink } from '#components'
 import { CHANNEL, ORDER_STATE, ORDER_TYPE, money } from '~/utils/insights'
 import type { InsightOrderState, InsightRecentOrder } from '@/types/insights'
@@ -36,23 +37,29 @@ const found = computed(() => {
 const pages = computed(() => Math.max(1, Math.ceil(found.value.length / PER_PAGE)))
 const shown = computed(() => found.value.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE))
 // While it is paged through, the table keeps the height of its tallest page, so the buttons stay under the pointer on
-// a short last page.
+// a short last page. A new width or a new number of pages lets it go: the rows are not as tall any more.
 const table = ref<HTMLElement>()
 const tallest = ref(0)
+useEventListener('resize', () => (tallest.value = 0))
+// What the person's own acts change is said aloud; the look every two minutes says nothing here.
+const said = ref('')
 const go = (step: number) => {
   const to = page.value + step
   if (to < 1 || to > pages.value) return
   tallest.value = Math.max(tallest.value, table.value?.offsetHeight ?? 0)
   page.value = to
+  said.value = `Page ${to} of ${pages.value}`
 }
 // Another list starts on its first page: a search, a status, other days or another outlet.
 watch([search, state, () => props.view], () => {
   page.value = 1
   tallest.value = 0
 })
+watch(() => props.orders, () => (said.value = ''))
 // A refresh keeps the page being read, unless there are now fewer pages than that.
 watch(pages, (n) => {
   if (page.value > n) page.value = n
+  tallest.value = 0
 })
 // A status that is gone after a refresh shows every order again.
 watch(states, (list) => {
@@ -60,14 +67,20 @@ watch(states, (list) => {
 })
 
 const plural = (n: number) => `${n.toLocaleString('en-MY')} ${n === 1 ? 'order' : 'orders'}`
+const counted = computed(() =>
+  found.value.length === props.orders.length ? plural(props.orders.length) : `${found.value.length.toLocaleString('en-MY')} of ${plural(props.orders.length)}`,
+)
+const tell = () => nextTick(() => (said.value = counted.value))
 const time = (iso: string) =>
   new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' }).format(new Date(iso))
 const link = (id: string) => (props.canOpen ? `/finance/transaction/details?id=${encodeURIComponent(id)}` : '')
 const clear = () => {
   search.value = ''
   state.value = ''
-  // The button that was pressed goes with its message: the keyboard goes to the search field.
-  nextTick(() => document.getElementById('cc-order-search')?.focus())
+  tell()
+  // The button that was pressed goes with its message: the keyboard goes to the list's heading, however it was pressed.
+  // Not to the search field, which on a phone would bring up the keyboard over the list just asked for.
+  nextTick(() => document.getElementById('cc-recent')?.focus())
 }
 
 const field = 'h-11 rounded-full border-0 bg-slate-100 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600'
@@ -78,18 +91,19 @@ const pager = 'inline-flex h-11 w-11 items-center justify-center rounded-full te
   <section class="home-card flex min-w-0 flex-col p-4 sm:p-5" aria-labelledby="cc-recent">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 id="cc-recent" class="text-base font-semibold text-slate-900">Latest orders</h2>
+        <h2 id="cc-recent" tabindex="-1" class="text-base font-semibold text-slate-900 focus:outline-none">Latest orders</h2>
         <p class="text-sm text-slate-600">{{ orders.length ? `The last ${plural(orders.length)} of these days, paid or not.` : 'The last orders of these days, paid or not.' }}</p>
       </div>
       <div v-if="orders.length" class="no-print flex w-full flex-wrap items-center gap-2 sm:w-auto">
-        <div class="relative min-w-[10rem] flex-1 sm:w-60 sm:flex-none">
+        <!-- Sharing a row, the search takes the room the list leaves; each on a row of its own, both fill it. -->
+        <div class="relative min-w-[9rem] flex-1 grow-[9999] sm:w-60 sm:flex-none">
           <label for="cc-order-search" class="sr-only">Search the latest orders</label>
           <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" aria-hidden="true" />
-          <input id="cc-order-search" v-model="search" type="search" placeholder="Search" autocomplete="off" :class="[field, 'w-full pl-10 pr-4 placeholder:text-slate-600']" />
+          <input id="cc-order-search" v-model="search" type="search" placeholder="Search" autocomplete="off" :class="[field, 'w-full pl-10 pr-4 placeholder:text-slate-600']" @input="tell" />
         </div>
-        <div class="relative">
+        <div class="relative grow sm:grow-0">
           <label for="cc-order-state" class="sr-only">Status</label>
-          <select id="cc-order-state" v-model="state" :class="[field, 'cursor-pointer appearance-none pl-4 pr-9 font-medium']">
+          <select id="cc-order-state" v-model="state" :class="[field, 'w-full cursor-pointer appearance-none pl-4 pr-9 font-medium']" @change="tell">
             <option value="">All ({{ orders.length }})</option>
             <option v-for="s in states" :key="s" :value="s">{{ ORDER_STATE[s].label }} ({{ counts[s] }})</option>
           </select>
@@ -157,11 +171,10 @@ const pager = 'inline-flex h-11 w-11 items-center justify-center rounded-full te
       </div>
 
       <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-sm text-slate-600">
-        <!-- Said aloud for a search or a status, not when the look every two minutes brings an order more. -->
-        <p :aria-live="search || state ? 'polite' : 'off'">{{ found.length === orders.length ? plural(orders.length) : `${found.length.toLocaleString('en-MY')} of ${plural(orders.length)}` }}</p>
+        <p>{{ counted }}</p>
         <div v-if="pages > 1" class="flex items-center gap-1">
           <!-- Off, not disabled, at either end: a disabled button would drop the keyboard to the top of the page. -->
-          <span class="mr-1 tabular-nums" role="status">Page {{ page }} of {{ pages }}</span>
+          <span class="mr-1 tabular-nums">Page {{ page }} of {{ pages }}</span>
           <button type="button" :class="[pager, 'no-print']" :aria-disabled="page === 1" aria-label="Previous page" @click="go(-1)">
             <ChevronLeft class="h-5 w-5" aria-hidden="true" />
           </button>
@@ -169,6 +182,8 @@ const pager = 'inline-flex h-11 w-11 items-center justify-center rounded-full te
             <ChevronRight class="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
+        <!-- A search, a status or a page turned is said here; the count and the page on screen change quietly. -->
+        <p class="sr-only" role="status">{{ said }}</p>
       </div>
     </template>
   </section>

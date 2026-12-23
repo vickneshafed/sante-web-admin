@@ -56,7 +56,7 @@ const greeting = ref(greetingNow())
 // ------------------------------------------------------------------------------------------------- days and outlet
 
 // The address keeps the view, so a link or a refresh shows the same days and outlet.
-const { today, range, customFrom, customTo, outletId, days, rangeProblem, pickCustom, query, remember } = useInsightPeriod()
+const { today, range, customFrom, customTo, outletId, days, rangeProblem, pickCustom, kept, remember } = useInsightPeriod()
 
 // A day opened from the chart remembers the days it was opened from, to go back to them in one press.
 const cameFrom = ref<{ range: RangeKey; from: string; to: string; label: string } | null>(null)
@@ -79,9 +79,11 @@ const error = ref('')
 
 // Only the newest request may fill the page: an older, slower answer must not overwrite it.
 let request = 0
+let askedAt = 0
 const load = async (background = false) => {
   if (!seesSales.value || rangeProblem.value) return
   const mine = ++request
+  askedAt = Date.now()
   // A quiet look that takes over from one the person asked for is not quiet.
   quietly.value = background && (!loading.value || quietly.value)
   loading.value = true
@@ -112,17 +114,16 @@ watch([() => days.value.from, () => days.value.to, outletId, rangeProblem], () =
 })
 
 // What needs someone changes by the minute: look again every two minutes while the page is in view, and on coming back
-// to it when a look was missed. The quick ranges move on at midnight with it, and the greeting with the hour.
+// to it when the figures are older than that. The quick ranges move on at midnight with it, and the greeting with the hour.
 let ticker: ReturnType<typeof setInterval> | undefined
-let missed = false
 const look = () => {
-  missed = document.visibilityState !== 'visible'
-  if (missed) return
+  if (document.visibilityState !== 'visible') return
   today.value = malaysiaToday()
   greeting.value = greetingNow()
   load(true)
 }
-const lookIfMissed = () => missed && look()
+// A computer that slept ran no timer, so what counts is how long ago the figures were asked for.
+const lookIfOld = () => Date.now() - askedAt >= 120_000 && look()
 // Refresh reads "today" again as well: a page left open overnight asks for the new day.
 const refresh = () => {
   if (loading.value) return
@@ -137,14 +138,14 @@ const fitChart = (e: Event) =>
 onMounted(() => {
   load()
   ticker = setInterval(look, 120_000)
-  document.addEventListener('visibilitychange', lookIfMissed)
+  document.addEventListener('visibilitychange', lookIfOld)
   window.addEventListener('beforeprint', fitChart)
   window.addEventListener('afterprint', fitChart)
 })
 onBeforeUnmount(() => {
   request++
   clearInterval(ticker)
-  document.removeEventListener('visibilitychange', lookIfMissed)
+  document.removeEventListener('visibilitychange', lookIfOld)
   window.removeEventListener('beforeprint', fitChart)
   window.removeEventListener('afterprint', fitChart)
 })
@@ -338,12 +339,15 @@ const chartIt = (m: Measure) => {
   document.getElementById('cc-chart')?.scrollIntoView({ block: 'nearest' })
 }
 
+// The figures on screen are not of the days picked: their load is on its way, it failed, or the days were refused.
+const stale = computed(() => !!data.value && (data.value.from !== days.value.from || data.value.to !== days.value.to))
 // A day on the chart opens by the hour; one press goes back to the days it was opened from. Only from figures that are
-// of the days picked: a second press while a day is still loading must not take that day for the way back.
+// of the days picked: a second press while a day is still loading must not take that day for the way back. While they
+// are not, the chart and the "By hour" buttons say so by being off.
 const openDay = (i: number) => {
   const c = data.value
   const day = c?.daily[i]?.day
-  if (!c || !day || c.days === 1 || c.from !== days.value.from || c.to !== days.value.to) return
+  if (!c || !day || c.days === 1 || stale.value) return
   cameFrom.value = {
     range: range.value,
     from: customFrom.value,
@@ -404,6 +408,17 @@ const calm = computed(() => !!data.value && data.value.alerts.every((a) => a.lev
 const atOutlet = computed(() => (data.value?.outlet_id ? ` at ${outletName.value}` : ''))
 // One alert alone takes the row as a slim bar; two share the row; from three they are cards in columns.
 const oneAlert = computed(() => data.value?.alerts.length === 1)
+// A look that turns the quiet line into alerts, or back, takes away the link the keyboard was on: it goes to what came.
+const attention = ref<HTMLElement>()
+watch(calm, (quiet) => {
+  if (attention.value?.contains(document.activeElement)) focusOn(quiet ? 'cc-calm' : 'cc-alerts')
+})
+// "Try again" goes when the figures come: the keyboard goes to the top of what came, unless the person moved it meanwhile.
+const tryAgain = async (e: Event) => {
+  const button = e.currentTarget
+  await load()
+  if (data.value && [button, document.body].includes(document.activeElement)) focusOn(calm.value ? 'cc-calm' : 'cc-alerts')
+}
 // Where to go about an alert, if the person may open it.
 const alertLink = (a: InsightAlert) => {
   switch (a.kind) {
@@ -558,8 +573,7 @@ const menuItem = 'min-h-[44px] cursor-pointer focus-visible:ring-2 focus-visible
       <div v-if="error && !data" class="home-card flex flex-col items-start gap-3 p-5" role="alert">
         <p class="text-base font-semibold text-slate-900">The figures did not load</p>
         <p class="text-sm text-slate-600">{{ error }}</p>
-        <!-- The card goes when the figures come: the keyboard goes to the chart's heading. -->
-        <button type="button" class="btn-outline" @click="load().then(() => data && focusOn('cc-chart'))">Try again</button>
+        <button type="button" class="btn-outline" @click="tryAgain">Try again</button>
       </div>
 
       <!-- Days that were refused are not being loaded: only their message shows. -->
@@ -581,14 +595,14 @@ const menuItem = 'min-h-[44px] cursor-pointer focus-visible:ring-2 focus-visible
         <!-- What needs someone comes first: it is about now, whatever days are picked. With nothing to do, one quiet line,
              and under it anything that is only worth knowing. Both shapes are one live region, so an alert that comes
              between two looks is said aloud; the minutes in a card's second line change at every look and stay out of it. -->
-        <div aria-live="polite">
+        <div ref="attention" aria-live="polite">
           <div v-if="calm">
-            <p class="flex items-start gap-2 text-sm font-medium text-emerald-800">
+            <p id="cc-calm" tabindex="-1" class="flex items-start gap-2 text-sm font-medium text-emerald-800 focus:outline-none">
               <CheckCircle2 class="h-5 w-5 shrink-0" aria-hidden="true" />
               <span class="min-w-0 break-words">Nothing needs attention{{ atOutlet }} right now. Checked every 2 minutes.</span>
             </p>
             <ul v-if="data.alerts.length" aria-label="Notes about now">
-              <li v-for="(a, i) in data.alerts" :key="`${a.kind}-${a.outlet_id ?? i}`" class="flex items-start gap-2 text-sm text-slate-700">
+              <li v-for="a in data.alerts" :key="`${a.kind}-${a.outlet_id ?? ''}`" class="flex items-start gap-2 text-sm text-slate-700">
                 <Info class="mt-3 h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
                 <span class="flex min-w-0 flex-wrap items-baseline gap-x-3">
                   <span class="min-w-0 break-words pt-3"><span class="font-semibold text-slate-900">Note:</span> {{ a.title }}. {{ a.detail }}</span>
@@ -602,11 +616,12 @@ const menuItem = 'min-h-[44px] cursor-pointer focus-visible:ring-2 focus-visible
           </div>
           <section v-else aria-labelledby="cc-alerts">
             <div class="flex flex-wrap items-baseline gap-x-3">
-              <h2 id="cc-alerts" class="min-w-0 break-words text-base font-semibold text-slate-900">Needs attention now{{ atOutlet }}</h2>
+              <h2 id="cc-alerts" tabindex="-1" class="min-w-0 break-words text-base font-semibold text-slate-900 focus:outline-none">Needs attention now{{ atOutlet }}</h2>
               <p class="text-sm text-slate-600">About now, whatever days are picked. Checked every 2 minutes.</p>
             </div>
             <ul class="mt-2 grid grid-cols-1 gap-3" :class="[oneAlert ? '' : 'md:grid-cols-2', data.alerts.length > 2 ? 'xl:grid-cols-3' : '']">
-              <li v-for="(a, i) in data.alerts" :key="`${a.kind}-${a.outlet_id ?? i}`" class="flex gap-3 rounded-2xl p-4 ring-1 ring-inset" :class="levelOf(a).box">
+              <!-- Keyed by what the alert is about, not its place: one that comes before it does not make it new. -->
+              <li v-for="a in data.alerts" :key="`${a.kind}-${a.outlet_id ?? ''}`" class="flex gap-3 rounded-2xl p-4 ring-1 ring-inset" :class="levelOf(a).box">
                 <component :is="levelOf(a).icon" class="mt-0.5 h-5 w-5 shrink-0" :class="levelOf(a).tint" aria-hidden="true" />
                 <!-- One alert alone is a slim bar: on a wide screen its link sits at the end of the row. -->
                 <div class="min-w-0 flex-1" :class="oneAlert ? 'lg:flex lg:items-center lg:justify-between lg:gap-6' : ''">
@@ -695,7 +710,7 @@ const menuItem = 'min-h-[44px] cursor-pointer focus-visible:ring-2 focus-visible
               :format="MEASURE[charted].format"
               :axis="MEASURE[charted].axis"
               :height="220"
-              :pickable="!oneDay"
+              :pickable="!oneDay && !stale"
               @pick="openDay"
             />
             <p v-else class="flex h-[220px] items-center justify-center text-sm text-slate-600">Nothing to chart for these days.</p>
@@ -755,7 +770,15 @@ const menuItem = 'min-h-[44px] cursor-pointer focus-visible:ring-2 focus-visible
                     <td class="hidden whitespace-nowrap px-3 py-1.5 text-right text-slate-600 sm:table-cell">{{ said(chart.previous[i]) }}</td>
                   </template>
                   <td v-if="!oneDay" class="px-2 py-0 text-right sm:px-3">
-                    <button type="button" :class="[link, 'whitespace-nowrap']" :aria-label="`By hour, ${title}`" @click="openDay(i)">By hour</button>
+                    <button
+                      type="button"
+                      :class="[link, 'whitespace-nowrap aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:no-underline']"
+                      :aria-label="`By hour, ${title}`"
+                      :aria-disabled="stale"
+                      @click="openDay(i)"
+                    >
+                      By hour
+                    </button>
                   </td>
                 </tr>
               </tbody>
@@ -825,7 +848,7 @@ const menuItem = 'min-h-[44px] cursor-pointer focus-visible:ring-2 focus-visible
             </ol>
             <p v-else class="mt-3 text-sm text-slate-600">Nothing was sold in these days.</p>
             <!-- Product Sales reads its address the way Home does: it opens on the days and the outlet in view here. -->
-            <NuxtLink :to="{ path: '/finance/product-sales', query }" :class="[link, 'no-print mt-auto self-start pt-1']">
+            <NuxtLink :to="{ path: '/finance/product-sales', query: kept }" :class="[link, 'no-print mt-auto self-start pt-1']">
               Open Product Sales
               <ChevronRight class="h-4 w-4" aria-hidden="true" />
             </NuxtLink>

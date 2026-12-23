@@ -47,6 +47,8 @@ const dayAt = (event: MouseEvent, chart: Drawn) => {
 const options = computed(() => {
   const n = props.current.length
   const mixed = kind.value === 'line'
+  // A day below zero hangs from a zero line the chart marks; the axis line at the foot of the scale is then left out.
+  const below = [...props.current, ...(props.previous ?? [])].some((v) => (v ?? 0) < 0)
   return {
     chart: {
       type: kind.value,
@@ -72,6 +74,8 @@ const options = computed(() => {
     dataLabels: { enabled: false },
     markers: { size: 0, strokeColors: '#ffffff', strokeWidth: 2, hover: { size: 5 } },
     grid: { borderColor: '#e2e8f0', strokeDashArray: 0, xaxis: { lines: { show: false } }, padding: { left: 4, right: 12 } },
+    // Given every time, empty or not: the library merges new options into the old ones, so a line left out would stay.
+    annotations: { position: 'back', yaxis: below ? [{ y: 0, borderColor: '#cbd5e1', strokeDashArray: 0 }] : [] },
     // Thin columns, whatever the number of days: the rest is air.
     plotOptions: { bar: { columnWidth: `${Math.min(60, Math.max(4, n * 3.75))}%`, borderRadius: 4, borderRadiusApplication: 'end' } },
     xaxis: {
@@ -81,14 +85,14 @@ const options = computed(() => {
       tickPlacement: 'between',
       tickAmount: n > 8 ? 7 : undefined,
       labels: { rotate: 0, hideOverlappingLabels: true, style: { colors: '#64748b', fontSize: '12px' } },
-      axisBorder: { show: true, color: '#cbd5e1' },
+      axisBorder: { show: !below, color: '#cbd5e1' },
       axisTicks: { show: false },
       crosshairs: { stroke: { color: '#94a3b8', width: 1, dashArray: 0 } },
       tooltip: { enabled: false },
     },
     yaxis: {
       // From zero, unless a day is below it: a day that lost money hangs under the line.
-      min: [...props.current, ...(props.previous ?? [])].some((v) => (v ?? 0) < 0) ? undefined : 0,
+      min: below ? undefined : 0,
       forceNiceScale: true,
       tickAmount: 4,
       labels: { formatter: (v: number) => props.axis(v), style: { colors: '#64748b', fontSize: '12px' } },
@@ -144,6 +148,10 @@ const series = computed(() =>
 <style scoped>
 .daily-chart-pickable :deep(.apexcharts-inner) {
   cursor: pointer;
+}
+/* The day labels sit inside that group, but a press on them opens nothing. */
+.daily-chart-pickable :deep(.apexcharts-xaxis) {
+  cursor: default;
 }
 /* The tooltip in the look of the page's cards, without the library's grey title bar. */
 .daily-chart :deep(.apexcharts-tooltip.apexcharts-theme-light) {

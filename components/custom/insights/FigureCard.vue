@@ -45,6 +45,8 @@ const emit = defineEmits<{ select: [] }>()
       <span class="block break-words text-lg font-semibold tracking-tight tabular-nums sm:text-2xl xl:text-xl min-[1440px]:text-2xl" :class="selected ? 'text-white' : 'text-slate-900'">{{ value }}</span>
       <span v-if="delta || before" class="mt-1.5 flex flex-col items-start gap-1 text-xs">
         <DeltaChip v-if="delta" :delta="delta" :on="selected" />
+        <!-- With no change to show its line is kept, so the amount stays level with the figures beside it. -->
+        <span v-else class="h-5" aria-hidden="true" />
         <span v-if="before" :class="selected ? 'text-emerald-50' : 'text-slate-500'">{{ before }}</span>
       </span>
     </span>

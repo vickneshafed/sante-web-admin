@@ -36,14 +36,28 @@ export const useInsightPeriod = (extra: () => Record<string, string> = () => ({}
     range.value = 'custom'
   }
 
-  /** The view as the address keeps it: also for a link to another page that reads it the same way. */
+  /** The view as the address keeps it. */
   const query = computed(() => ({
     ...(range.value !== '30d' && { range: range.value }),
     ...(range.value === 'custom' && { from: customFrom.value, to: customTo.value }),
     ...(outletId.value && { outlet: outletId.value }),
     ...Object.fromEntries(Object.entries(extra()).filter(([, v]) => v)),
   }))
-  const remember = () => router.replace({ path: route.path, query: query.value })
+  /**
+   * The view last written to the address, starting with the address the page opened on. A link to another page that
+   * reads it the same way uses this: days that were refused are not in it.
+   */
+  const kept = ref({ ...route.query } as Record<string, string>)
+  const remember = () => {
+    kept.value = query.value as Record<string, string>
+    return router.replace({ path: route.path, query: kept.value })
+  }
+  // The page's own link in the menu, or the logo, asks for this page with nothing in the address. The view on screen
+  // stays in it instead: the press changes nothing and adds no step to Back, and a reload shows the same.
+  const said = (q: object) => new URLSearchParams(q as Record<string, string>).toString()
+  onBeforeRouteUpdate((to, from) => {
+    if (to.name === from.name && said(to.query) !== said(kept.value)) return { path: to.path, query: kept.value, hash: to.hash }
+  })
 
-  return { asked, today, range, customFrom, customTo, outletId, days, rangeProblem, pickCustom, query, remember }
+  return { asked, today, range, customFrom, customTo, outletId, days, rangeProblem, pickCustom, kept, remember }
 }
