@@ -29,6 +29,16 @@
   @apply rounded-xl border border-slate-200 bg-white shadow-sm;
 }
 
+/* Home's cards: no border at rest, a soft shadow and a faint ring. The figure on Home's chart is filled in a deep Santé
+   green, dark enough for white text (5:1). */
+.home-card {
+  @apply rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_12px_32px_-20px_rgba(15,23,42,0.25)] ring-1 ring-slate-900/[0.06];
+}
+
+.home-card-on {
+  @apply rounded-2xl bg-[#00804A] text-white shadow-[0_14px_32px_-16px_rgba(0,128,74,0.6)] ring-1 ring-[#00804A];
+}
+
 /* The main action of a page: Save, Add. One per page where possible. */
 .btn-primary {
   @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-900

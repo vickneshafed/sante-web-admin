@@ -36,16 +36,14 @@ export const useInsightPeriod = (extra: () => Record<string, string> = () => ({}
     range.value = 'custom'
   }
 
-  const remember = () =>
-    router.replace({
-      path: route.path,
-      query: {
-        ...(range.value !== '30d' && { range: range.value }),
-        ...(range.value === 'custom' && { from: customFrom.value, to: customTo.value }),
-        ...(outletId.value && { outlet: outletId.value }),
-        ...Object.fromEntries(Object.entries(extra()).filter(([, v]) => v)),
-      },
-    })
+  /** The view as the address keeps it: also for a link to another page that reads it the same way. */
+  const query = computed(() => ({
+    ...(range.value !== '30d' && { range: range.value }),
+    ...(range.value === 'custom' && { from: customFrom.value, to: customTo.value }),
+    ...(outletId.value && { outlet: outletId.value }),
+    ...Object.fromEntries(Object.entries(extra()).filter(([, v]) => v)),
+  }))
+  const remember = () => router.replace({ path: route.path, query: query.value })
 
-  return { asked, today, range, customFrom, customTo, outletId, days, rangeProblem, pickCustom, remember }
+  return { asked, today, range, customFrom, customTo, outletId, days, rangeProblem, pickCustom, query, remember }
 }

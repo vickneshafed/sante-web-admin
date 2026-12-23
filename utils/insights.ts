@@ -1,5 +1,5 @@
 // What the Command Center on the Home page needs besides the call: days by Malaysia's calendar, the quick ranges,
-// figures written out, the change from the days before, the little trend lines, and the export.
+// figures written out, the change from the days before, and the export.
 import type { CommandCenter, DishClass, InsightOrderState, MenuIntelligence, ProductSales, PromotionSale } from '@/types/insights'
 import { crmMoney } from '@/utils/crm'
 
@@ -80,9 +80,9 @@ export const hourLabel = (hour: number) => `${hour % 12 === 0 ? 12 : hour % 12} 
 /** RM 1,234.50, and −RM 216.80 for a loss. */
 export const money = (amount: number) => (amount < 0 ? `−${crmMoney(-amount)}` : crmMoney(amount))
 
-/** RM 1.2K on a chart's axis. */
+/** RM 1.2K on a chart's axis, the minus before RM as in `money`. */
 export const moneyShort = (amount: number) =>
-  `RM ${new Intl.NumberFormat('en-MY', { notation: 'compact', maximumFractionDigits: 1 }).format(amount)}`
+  `${amount < 0 ? '−' : ''}RM ${new Intl.NumberFormat('en-MY', { notation: 'compact', maximumFractionDigits: 1 }).format(Math.abs(amount))}`
 
 export const count = (n: number) => n.toLocaleString('en-MY')
 
@@ -162,36 +162,6 @@ export const DISH_CLASS: Record<DishClass, { label: string; plural: string; hint
   dog: { label: 'Dog', plural: 'Dogs', hint: 'Sells little, and earns below the average.', color: '#ee7fac', badge: 'bg-pink-50 text-pink-800 ring-pink-200' },
   not_costed: { label: 'No cost', plural: 'No cost known', hint: 'Sold, but its ingredients or their prices are not set.', color: '#94a3b8', badge: 'bg-slate-100 text-slate-700 ring-slate-200' },
   not_sold: { label: 'Not sold', plural: 'Not sold', hint: 'None sold in these days.', color: '#cbd5e1', badge: 'bg-white text-slate-600 ring-slate-300' },
-}
-
-// ---------------------------------------------------------------------------------------------------- trend lines
-
-/** A line through the values, drawn in a box `width` by `height`. A missing value (null) breaks the line. */
-export const sparkPath = (values: (number | null)[], width: number, height: number) => {
-  const known = values.filter((v): v is number => v !== null && Number.isFinite(v))
-  if (known.length < 2) return ''
-  const min = Math.min(...known)
-  const span = Math.max(...known) - min
-  const step = width / (values.length - 1)
-  let path = ''
-  let drawing = false
-  values.forEach((v, i) => {
-    if (v === null || !Number.isFinite(v)) {
-      drawing = false
-      return
-    }
-    const y = span === 0 ? height / 2 : height - ((v - min) / span) * height
-    path += `${drawing ? 'L' : 'M'}${(i * step).toFixed(1)} ${y.toFixed(1)} `
-    drawing = true
-  })
-  return path.trim()
-}
-
-/** The wash under a sparkline: only for a line with no breaks in it. */
-export const sparkArea = (values: (number | null)[], width: number, height: number) => {
-  if (values.some((v) => v === null || !Number.isFinite(v))) return ''
-  const line = sparkPath(values, width, height)
-  return line ? `${line} L${width} ${height} L0 ${height} Z` : ''
 }
 
 // ----------------------------------------------------------------------------------------------------------- export

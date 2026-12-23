@@ -128,6 +128,8 @@ export interface RankedRow {
   valueText: string
   /** Under the name, such as "46% of net sales · was 38%". */
   detail?: string
+  /** In a list whose rows can be picked, this one cannot: an outlet that is gone. */
+  fixed?: boolean
 }
 
 // ------------------------------------------------------------------------------------------------- Menu Intelligence
